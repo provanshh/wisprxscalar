@@ -20,12 +20,13 @@ import { ambulanceService } from '@/services/ambulanceService';
 import { donorService, type DonorMatch } from '@/services/donorService';
 import { placesService } from '@/services/placesService';
 import { requestService } from '@/services/requestService';
-import { stopSpeaking, voiceService } from '@/services/voice/voiceService';
+import { getLastCleanup, stopSpeaking, voiceService } from '@/services/voice/voiceService';
 import { useAppStore } from '@/store/appStore';
 import type { BloodGroup, Place, SampleRequest } from '@/types/domain';
 import { notifyWhatsApp } from '@/services/demoWhatsApp';
 
-type Msg = { id: number; from: 'agent' | 'user'; text: string };
+/** `heard` is the raw transcript when clean-up changed it (fillers dropped, self-correction applied). */
+type Msg = { id: number; from: 'agent' | 'user'; text: string; heard?: string };
 type StepStatus = 'pending' | 'running' | 'done';
 type Step = { label: string; status: StepStatus; detail?: string };
 type Mic = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -245,17 +246,17 @@ export function AgentPage() {
 
   const queue = useRef<string[]>([]);
   const handleUser = useCallback(
-    async (text: string, shown = false) => {
+    async (text: string, shown = false, heard?: string) => {
       if (!text.trim()) return;
       if (busy.current) {
         // user interrupted: show it now, handle right after the current step
-        setMessages((m) => [...m, { id: ++msgId, from: 'user', text }]);
+        setMessages((m) => [...m, { id: ++msgId, from: 'user', text, heard }]);
         queue.current.push(text);
         stopSpeaking();
         return;
       }
       busy.current = true;
-      if (!shown) setMessages((m) => [...m, { id: ++msgId, from: 'user', text }]);
+      if (!shown) setMessages((m) => [...m, { id: ++msgId, from: 'user', text, heard }]);
       setMic('thinking');
       const turn = agentStep(agentRef.current, text, i18n.language);
       setAgent(turn.state);
@@ -287,8 +288,8 @@ export function AgentPage() {
     if (busy.current || voiceService.isListening()) return;
     try {
       setMic('listening');
-      // Recent turns go to Wispr Flow as conversation context, so follow-ups like
-      // "haan wahi wala" or a corrected locality are transcribed in context.
+      // Recent turns are sent as context when a server speech engine is used (Wispr Flow API
+      // once access is approved), so follow-ups like "haan wahi wala" are transcribed in context.
       const text = await voiceService.startListening(agentRef.current.lang === 'en' ? 'en' : 'hi', {
         surface: 'sos-agent',
         messages: messagesRef.current.slice(-8).map((m) => ({
@@ -297,7 +298,8 @@ export function AgentPage() {
         })),
       });
       if (!alive.current) return;
-      await handleUser(text);
+      const cleanup = getLastCleanup();
+      await handleUser(text, false, cleanup?.changed ? cleanup.raw : undefined);
     } catch {
       if (alive.current) setMic('idle');
     }
@@ -643,6 +645,11 @@ export function AgentPage() {
                   )}
                 >
                   {m.text}
+                  {m.heard && (
+                    <span className="mt-1 block border-t border-white/20 pt-1 text-[11.5px] leading-snug text-white/70">
+                      <span className="font-semibold text-accent">Cleaned up</span> · heard “{m.heard}”
+                    </span>
+                  )}
                 </span>
               </motion.div>
             ))}

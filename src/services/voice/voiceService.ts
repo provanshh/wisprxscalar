@@ -1,4 +1,5 @@
 import { apiUrl } from '@/lib/api';
+import { cleanTranscript, type CleanResult } from './cleanup';
 import { interpret as parseIntent, type ReplyLang } from './intent';
 import { recordWav, stopRecording, isRecording } from './recorder';
 
@@ -224,10 +225,22 @@ async function serverSpeak(text: string, lang: string): Promise<void> {
 
 /* ---------------- public service ---------------- */
 
+let lastCleanup: CleanResult | null = null;
+/** What the last recording sounded like before clean-up (fillers and self-corrections), for display. */
+export function getLastCleanup(): CleanResult | null {
+  return lastCleanup;
+}
+
 export const voiceService: VoiceService = {
   async startListening(lang, context) {
+    lastCleanup = null;
     const { stt } = await detectProvider();
-    return stt === 'browser' ? browserListen(lang) : serverListen(lang, context);
+    const raw = stt === 'browser' ? await browserListen(lang) : await serverListen(lang, context);
+    // Panicked speech -> what the person meant: drop "um"s, apply "nahi nahi, X" corrections.
+    const cleaned = cleanTranscript(raw);
+    if (!cleaned.text) throw new Error('No speech detected');
+    lastCleanup = cleaned;
+    return cleaned.text;
   },
   stopListening() {
     if (isRecording()) stopRecording();
