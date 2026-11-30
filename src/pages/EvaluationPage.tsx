@@ -524,7 +524,7 @@ export function EvaluationPage() {
             </span>
           ))}
           <span className="ml-auto text-[12px] text-text-secondary">
-            Built by voice with Wispr Flow by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
+            Built by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
           </span>
           <span className="flex items-center gap-3 text-[11px] text-text-secondary">
             <span className="flex items-center gap-1">

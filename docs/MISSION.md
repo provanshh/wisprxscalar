@@ -41,8 +41,8 @@ Also provide a donor side (register, get alerted, accept) and a hospital side (b
 | Geocoding / location search | Mapbox Geocoding API | Manual location fallback |
 | Live location | Browser Geolocation API | Permission flow + fallback |
 | Places data (later) | OpenStreetMap Overpass API | Cached on the backend. NOW: sample data only |
-| Voice: speech to text | Gnani Prisma | Via backend proxy only |
-| Voice: text to speech | Gnani Timbre | Via backend proxy only. Web Speech API fallback in dev |
+| Voice: speech to text | Wispr Flow voice interface API | Via backend proxy only. Browser Web Speech fallback |
+| Voice: text to speech | Browser speechSynthesis | Gnani Timbre optional (VOICE_TTS=gnani) |
 | AI helper brain | An LLM with tool calling | Tools: findBlood, findPlaces, requestAmbulance, sendAlert, switchLanguage |
 | Languages | react-i18next | English + Hindi first; then more Indic languages |
 | Backend | Node.js (TypeScript) with Express or Fastify | All secrets live here |
@@ -51,7 +51,7 @@ Also provide a donor side (register, get alerted, accept) and a hospital side (b
 | Notifications | Telegram Bot API (grammY) | Donor alerts, SOS contact alerts, status updates |
 | Auth | Phone OTP | MOCKED for now |
 
-Env vars (.env.example): VITE_MAPBOX_TOKEN, GNANI_API_KEY, LLM_API_KEY, TELEGRAM_BOT_TOKEN, DATABASE_URL. Secrets never go to the client except the public Mapbox token.
+Env vars (.env.example): VITE_MAPBOX_TOKEN, WISPR_API_KEY, LLM_API_KEY, TELEGRAM_BOT_TOKEN, DATABASE_URL. Secrets never go to the client except the public Mapbox token.
 
 ## 6. DESIGN SOURCE
 /design-reference holds Stitch exports (screenshot + code), desktop and mobile pairs. Screenshots are the visual source of truth. Do not copy Stitch HTML.
