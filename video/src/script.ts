@@ -270,6 +270,14 @@ export const SCENES: SceneScript[] = [
   },
 ];
 
+/**
+ * The order to record in: all narrator lines, then the caller, then the agent (one voice at a time).
+ * Downloads that keep ElevenLabs' own file names are matched to lines in this order.
+ */
+export const RECORDING_ORDER: Line[] = (['narrator', 'user', 'agent'] as Speaker[]).flatMap((sp) =>
+  SCENES.flatMap((s) => s.lines).filter((l) => l.speaker === sp),
+);
+
 /** Rough length before real audio exists: ~2.5 words/s for the narrator, a bit faster for the user. */
 export function estimateSeconds(line: Line): number {
   const words = line.tts.split(/\s+/).filter(Boolean).length;
