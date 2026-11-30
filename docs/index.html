@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HelpMe · Start here</title>
+<meta name="description" content="HelpMe: emergency help for India, one spoken sentence away. This page wakes the live demo server, then opens it." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f5a623'/%3E%3Cpath d='M50 78 22 50a16 16 0 0 1 28-20 16 16 0 0 1 28 20Z' fill='%231f3626'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #2e4a36; --dark: #1f3626; --soft: #eaf2ec; --accent: #f5a623; --accent-dark: #d98c0a;
+    --accent-soft: #fff3db; --sos: #e5383b; --text: #1c2820; --muted: #5c6a61; --bg: #f8f9f5;
+    --surface: #fff; --border: #e5e9e1; --ok: #2f9e5b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, system-ui, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+  header { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+  .brand { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .brand b { color: var(--accent); }
+  .tag { margin-left: auto; font-size: 13px; font-weight: 600; background: var(--accent-soft); color: var(--accent-dark); padding: 6px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; margin: 28px 0 8px; letter-spacing: -1px; }
+  h1 span { color: var(--accent-dark); }
+  .sub { color: var(--muted); font-size: 18px; margin: 0; }
+
+  .status { margin-top: 26px; background: var(--dark); color: #fff; border-radius: 28px; padding: 26px; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+  .dot { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); position: relative; }
+  .dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 4px solid var(--accent); border-right-color: transparent; animation: spin 1s linear infinite; }
+  .ready .dot { background: var(--ok); }
+  .ready .dot::after { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .st-title { font-size: 24px; font-weight: 700; }
+  .st-sub { color: rgba(255,255,255,.72); font-size: 15px; margin-top: 4px; }
+  .bar { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 3%; background: var(--accent); border-radius: 999px; transition: width .8s ease; }
+  .ready .bar i { background: var(--ok); }
+
+  .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 26px; border-radius: 999px; font-size: 18px; font-weight: 700; text-decoration: none; border: 2px solid transparent; transition: transform .15s, opacity .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--accent); color: var(--dark); }
+  .btn.secondary { background: var(--surface); color: var(--primary); border-color: var(--border); }
+  .waiting .btn.primary { opacity: .55; }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+  h2 { font-size: 22px; margin: 34px 0 12px; }
+  .tour { display: grid; gap: 10px; }
+  .step { display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 2px solid var(--border); border-radius: 20px; padding: 14px 16px; text-decoration: none; }
+  .step:hover { border-color: var(--accent); }
+  .num { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+  .step b { display: block; font-size: 17px; }
+  .step small { color: var(--muted); font-size: 14.5px; }
+  .arrow { color: var(--accent-dark); font-size: 22px; font-weight: 700; }
+
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 20px; padding: 16px; text-decoration: none; }
+  .card:hover { border-color: var(--accent); }
+  .card b { display: block; font-size: 17px; }
+  .card small { color: var(--muted); }
+  .tips { margin-top: 26px; background: var(--accent-soft); border-radius: 20px; padding: 16px 18px; font-size: 15px; line-height: 1.5; }
+  footer { margin-top: 30px; color: var(--muted); font-size: 14px; text-align: center; }
+  @media (max-width: 560px) { .tag { display: none; } .status { grid-template-columns: 1fr; } .btn { width: 100%; justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1f3626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg></span>
+    <span class="brand">HelpMe<b>.</b></span>
+    <span class="tag">India Runs on Voice · Scaler × Wispr</span>
+  </header>
+
+  <h1>Emergency help for India, <span>one spoken sentence away.</span></h1>
+  <p class="sub">Speak in Hindi, English or Hinglish, even mid-panic. HelpMe works out what you meant and acts at once.</p>
+
+  <div id="status" class="status waiting" role="status" aria-live="polite">
+    <span class="dot"><svg id="tick" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <div>
+      <div class="st-title" id="st-title">Waking up the live demo…</div>
+      <div class="st-sub" id="st-sub">The free server sleeps when idle. This usually takes 30–60 seconds. Keep this tab open.</div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div class="go" id="go">
+    <a class="btn primary" id="open-app" href="https://helpme-wisprxscalar.onrender.com/agent?demo=1">🎙️ Open HelpMe</a>
+    <a class="btn secondary" href="https://helpme-wisprxscalar.onrender.com/evaluation">Judges' page →</a>
+  </div>
+  <div class="hint" id="hint">The buttons work any time; once the status is green, pages open instantly.</div>
+
+  <h2>3-minute tour</h2>
+  <div class="tour">
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/evaluation"><span class="num">1</span><span><b>Judges' page</b><small>Demo video with chapters, impact, diagrams, and the Wispr Flow tab</small></span><span class="arrow">→</span></a>
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/agent?demo=1"><span class="num">2</span><span><b>SOS agent</b><small>Tap the mic: “Papa ko chest pain ho raha hai”, or tap a suggestion</small></span><span class="arrow">→</span></a>
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/agent?demo=1"><span class="num">3</span><span><b>Panic-proof voice</b><small>“B positive blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital” → cleaned up, AIIMS</small></span><span class="arrow">→</span></a>
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/hospitals?demo=1"><span class="num">4</span><span><b>Voice on every page</b><small>“मुझे पास का अस्पताल दिखाओ” or “Nearest pharmacy open now”</small></span><span class="arrow">→</span></a>
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/map?demo=1"><span class="num">5</span><span><b>Live map</b><small>Real OpenStreetMap hospitals, pharmacies, blood banks and routes</small></span><span class="arrow">→</span></a>
+    <a class="step" href="https://helpme-wisprxscalar.onrender.com/whatsapp?demo=1"><span class="num">6</span><span><b>WhatsApp demo</b><small>Open in a second tab during a blood request: accept, start code, live location</small></span><span class="arrow">→</span></a>
+  </div>
+
+  <h2>More</h2>
+  <div class="links">
+    <a class="card" href="https://www.youtube.com/watch?v=2SG1fdlW3Ck"><b>▶️ Demo video</b><small>2:44 on YouTube</small></a>
+    <a class="card" href="https://drive.google.com/file/d/1ajexPxpjDzD5pIAIZ54sdxdaATLk7qqV/view?usp=sharing"><b>📄 Pitch deck</b><small>20 pages · PDF</small></a>
+    <a class="card" href="https://github.com/provanshh/wisprxscalar"><b>💻 Source code</b><small>GitHub · docker compose up</small></a>
+  </div>
+
+  <div class="tips">
+    <b>Tips:</b> use Chrome or Edge and allow the microphone. Location is optional (falls back to Rohini, Delhi).
+    No mic? Type in the SOS agent chat or tap its suggestions. Voice runs on the browser's own speech engine; no keys needed.
+  </div>
+
+  <footer>Vansh Singla · Maharaja Agrasen Institute of Technology, Delhi · <a href="mailto:vs.vansh19@gmail.com">vs.vansh19@gmail.com</a></footer>
+</div>
+
+<noscript><p style="text-align:center">JavaScript is off: <a href="https://helpme-wisprxscalar.onrender.com/">open HelpMe directly</a> (may take a minute to wake).</p></noscript>
+
+<script>
+  // Wake the free Render server as soon as this page opens, then show it is ready.
+  const APP = 'https://helpme-wisprxscalar.onrender.com';
+  const EXPECTED = 60; // seconds a cold start usually takes
+  const el = (id) => document.getElementById(id);
+  const started = Date.now();
+  let done = false;
+
+  function tickUI() {
+    if (done) return;
+    const s = Math.round((Date.now() - started) / 1000);
+    el('bar').style.width = Math.min(92, 3 + (s / EXPECTED) * 89) + '%';
+    el('st-sub').textContent = s < 75
+      ? `The free server sleeps when idle. Usually 30–60 seconds · ${s}s so far. Keep this tab open.`
+      : `Still starting (${s}s). It can take up to 2 minutes on a cold start; you can also click Open HelpMe now.`;
+  }
+
+  function ready() {
+    done = true;
+    const s = Math.max(0, Math.round((Date.now() - started) / 1000));
+    const box = el('status');
+    box.classList.remove('waiting');
+    box.classList.add('ready');
+    el('tick').style.display = 'block';
+    el('bar').style.width = '100%';
+    el('st-title').textContent = 'Live demo is ready ✓';
+    el('st-sub').textContent = s <= 2 ? 'The server is awake. Pages open instantly.' : `Woke up in ${s}s. Pages open instantly now.`;
+    el('go').classList.remove('waiting');
+    el('hint').textContent = 'Start with Open HelpMe, or follow the tour below.';
+    document.title = '✓ HelpMe · Ready';
+  }
+
+  async function ping() {
+    while (!done) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 12000);
+        const r = await fetch(`${APP}/api/health?wake=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+          const j = await r.json().catch(() => null);
+          if (j && j.ok) return ready();
+        }
+      } catch (e) { /* still waking */ }
+      await new Promise((res) => setTimeout(res, 3000));
+    }
+  }
+
+  el('go').classList.add('waiting');
+  setInterval(tickUI, 1000);
+  tickUI();
+  ping();
+</script>
+</body>
+</html>
