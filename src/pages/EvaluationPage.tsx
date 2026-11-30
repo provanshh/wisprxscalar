@@ -23,10 +23,10 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
-import { DEMO_VIDEO_URL, loadMermaid } from '@/components/evaluation/EvaluationModal';
+import { loadMermaid } from '@/components/evaluation/EvaluationModal';
+import { AUTHOR, DEMO_VIDEO_URL, GITHUB_URL } from '@/lib/links';
 import { WisprFlowPanel } from '@/components/evaluation/WisprFlowPanel';
 
-export const GITHUB_URL = 'https://github.com/provanshh/wisprxscalar';
 
 function toEmbed(url: string): string | null {
   const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
@@ -467,7 +467,7 @@ export function EvaluationPage() {
           <div className="flex min-h-0 flex-col gap-3 lg:col-span-5 xl:gap-4">
             <Card className="shrink-0">
               <div className="mb-2 flex items-center justify-between">
-                <Eyebrow>Demo video · 3 min</Eyebrow>
+                <Eyebrow>Demo video · 2:44</Eyebrow>
                 {DEMO_VIDEO_URL && (
                   <a
                     href={DEMO_VIDEO_URL}
@@ -493,9 +493,9 @@ export function EvaluationPage() {
                     <div>
                       <CirclePlay className="mx-auto size-14 text-accent" />
                       <p className="mt-2 font-[family-name:var(--font-display)] text-lg font-semibold">
-                        3-minute explainer
+                        HelpMe demo
                       </p>
-                      <p className="text-[13px] text-white/70">Video link coming soon</p>
+                      <p className="text-[13px] text-white/70">Set VITE_DEMO_VIDEO_URL</p>
                     </div>
                   </div>
                 )}
@@ -649,7 +649,7 @@ export function EvaluationPage() {
               </span>
             ))}
             <span className="ml-auto text-[12px] text-text-secondary">
-              Built by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
+              Built by <b className="text-text">{AUTHOR.name}</b> · {AUTHOR.college}
             </span>
             <span className="flex items-center gap-3 text-[11px] text-text-secondary">
               <span className="flex items-center gap-1">

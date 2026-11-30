@@ -4,6 +4,7 @@ import {
   AudioLines,
   Calculator,
   CircleCheck,
+  CirclePlay,
   Code,
   ExternalLink,
   Hand,
@@ -21,6 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { DEMO_VIDEO_URL } from '@/lib/links';
 
 /**
  * The "Wispr Flow" tab on /evaluation and in the home-page Evaluation modal:
@@ -327,6 +329,14 @@ export function WisprFlowPanel() {
           Planned by voice, built by voice, and every spoken request cleaned up before the agent
           acts, so help starts moving sooner.
         </p>
+        <a
+          href={DEMO_VIDEO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[14px] font-bold text-primary-dark transition-transform hover:-translate-y-0.5"
+        >
+          <CirclePlay className="size-4" /> Watch the 2:44 demo
+        </a>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {HEADLINE.map((h) => (
             <div key={h.l} className="rounded-2xl bg-white/8 p-4">

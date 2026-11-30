@@ -6,8 +6,9 @@ import { cn } from '@/lib/cn';
 import { IMAGES } from '@/lib/images';
 import { WisprFlowPanel } from './WisprFlowPanel';
 
-/** ▶ Demo video link: set VITE_DEMO_VIDEO_URL in .env (e.g. 'https://youtu.be/XXXXXXXXXXX'). Empty shows a placeholder. */
-export const DEMO_VIDEO_URL: string = import.meta.env.VITE_DEMO_VIDEO_URL ?? '';
+import { AUTHOR, DEMO_VIDEO_URL, mmss, VIDEO_CHAPTERS } from '@/lib/links';
+
+export { DEMO_VIDEO_URL };
 
 type Tab = 'video' | 'wispr' | 'workflow' | 'details';
 
@@ -183,24 +184,26 @@ function VideoTab() {
           </div>
         </div>
       )}
-      {DEMO_VIDEO_URL && (
+      <div className="flex flex-wrap items-center gap-3">
         <a href={DEMO_VIDEO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-sos px-5 text-[14px] font-semibold text-white">
           Watch on YouTube
         </a>
-      )}
+        <span className="text-[13px] text-text-secondary">
+          2:44 · by {AUTHOR.name}, {AUTHOR.college}
+        </span>
+      </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          { t: '0:00', d: 'Hinglish voice SOS → agent acts instantly', img: IMAGES.heroDoctor },
-          { t: '0:30', d: 'Blood → donors → WhatsApp accept, code, live location', img: IMAGES.blood },
-          { t: '1:00', d: 'Page voice + live map of real hospitals', img: IMAGES.hospital },
-        ].map((s) => (
-          <div key={s.t} className="overflow-hidden rounded-2xl border border-border bg-surface">
-            <Photo src={s.img} className="h-28 rounded-none" />
-            <div className="p-3">
-              <span className="text-[12px] font-bold text-accent-dark">{s.t}</span>
-              <p className="text-[13.5px] font-medium">{s.d}</p>
-            </div>
-          </div>
+        {VIDEO_CHAPTERS.map((c) => (
+          <a
+            key={c.t}
+            href={`${DEMO_VIDEO_URL}&t=${c.t}s`}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-2xl border border-border bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent"
+          >
+            <span className="text-[12px] font-bold text-accent-dark">{mmss(c.t)}</span>
+            <p className="text-[13.5px] font-medium">{c.label}</p>
+          </a>
         ))}
       </div>
     </div>
