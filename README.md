@@ -10,7 +10,7 @@
 
 Built for **India Runs on Voice**, the Scaler × Wispr hackathon · Track: **Healthcare**
 
-**🎯 Judges: open [`/evaluation`](http://localhost:5173/evaluation): one screen with the demo video, impact, voice pipeline, how Wispr Flow is used and every workflow diagram.**
+**🎯 Judges: open [`/evaluation`](http://localhost:5173/evaluation) for the demo video, impact, voice pipeline and every workflow diagram, and its [Wispr Flow tab](http://localhost:5173/evaluation#wispr) (`/evaluation#wispr`) for where Wispr Flow fits, time saved and who it helps.**
 
 </div>
 
