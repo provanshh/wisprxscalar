@@ -182,7 +182,12 @@ function browserSpeak(text: string, lang: string): Promise<void> {
     if (!window.speechSynthesis) return resolve();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = bcp47(lang);
-    const voice = pickVoice(u.lang);
+    let voice = pickVoice(u.lang);
+    // No Hindi voice installed: Hinglish written in Latin script still sounds right in an Indian English voice.
+    if (!voice && u.lang !== 'en-IN' && !/[ऀ-ॿ]/.test(text)) {
+      voice = pickVoice('en-IN');
+      if (voice) u.lang = 'en-IN';
+    }
     if (voice) u.voice = voice;
     currentDone = resolve;
     u.onend = () => resolve();
