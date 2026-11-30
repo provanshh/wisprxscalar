@@ -51,7 +51,7 @@ Also provide a donor side (register, get alerted, accept) and a hospital side (b
 | Notifications | Telegram Bot API (grammY) | Donor alerts, SOS contact alerts, status updates |
 | Auth | Phone OTP | MOCKED for now |
 
-Env vars (.env.example): VITE_MAPBOX_TOKEN, WISPR_API_KEY (optional), LLM_API_KEY, TELEGRAM_BOT_TOKEN, DATABASE_URL. Secrets never go to the client except the public Mapbox token.
+Env vars: see .env.example (all optional; the app runs with none). Secrets never go to the client except the public Mapbox token.
 
 ## 6. DESIGN SOURCE
 /design-reference holds Stitch exports (screenshot + code), desktop and mobile pairs. Screenshots are the visual source of truth. Do not copy Stitch HTML.

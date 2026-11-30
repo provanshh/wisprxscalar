@@ -1,6 +1,51 @@
+# HelpMe · run everything with one command:
+#
+#   docker compose up --build        ->  open http://localhost:8080
+#
+# Works with no .env file and no keys: voice uses the browser's speech engine and places
+# come from OpenStreetMap (plus a bundled offline snapshot). Optional keys: copy .env.example to .env.
+# Use a different host port with HOST_PORT=9090 docker compose up.
+
 services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_DEMO_VIDEO_URL: ${VITE_DEMO_VIDEO_URL:-}
+        VITE_MAPBOX_TOKEN: ${VITE_MAPBOX_TOKEN:-}
+    image: helpme-wisprxscalar
+    ports:
+      - "${HOST_PORT:-8080}:4001"
+    environment:
+      PORT: "4001"
+      DATABASE_URL: ${DATABASE_URL:-}
+      OVERPASS_ENDPOINTS: ${OVERPASS_ENDPOINTS:-}
+      PLACES_REFRESH_DAYS: ${PLACES_REFRESH_DAYS:-}
+      ENABLE_MAPPLS: ${ENABLE_MAPPLS:-}
+      MAPPLS_CLIENT_ID: ${MAPPLS_CLIENT_ID:-}
+      MAPPLS_CLIENT_SECRET: ${MAPPLS_CLIENT_SECRET:-}
+      ENABLE_GOOGLE: ${ENABLE_GOOGLE:-}
+      GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
+      MAPBOX_TOKEN: ${VITE_MAPBOX_TOKEN:-}
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      WISPR_BASE_URL: ${WISPR_BASE_URL:-}
+      VOICE_TTS: ${VOICE_TTS:-}
+      GNANI_API_KEY: ${GNANI_API_KEY:-}
+      GNANI_BASE_URL: ${GNANI_BASE_URL:-}
+      GNANI_STT_MODEL: ${GNANI_STT_MODEL:-}
+      GNANI_STT_LANGUAGE: ${GNANI_STT_LANGUAGE:-}
+      GNANI_TTS_MODEL: ${GNANI_TTS_MODEL:-}
+      GNANI_VOICE_HI: ${GNANI_VOICE_HI:-}
+      GNANI_VOICE_EN: ${GNANI_VOICE_EN:-}
+      GNANI_VOICE_HINGLISH: ${GNANI_VOICE_HINGLISH:-}
+    restart: unless-stopped
+
+  # Optional PostGIS database (not started by default):
+  #   docker compose --profile db up --build
+  #   and set DATABASE_URL=postgresql://helpme:helpme@db:5432/helpme in .env
   db:
     image: postgis/postgis:16-3.4
+    profiles: ["db"]
     environment:
       POSTGRES_USER: helpme
       POSTGRES_PASSWORD: helpme

@@ -87,6 +87,9 @@ export function VoicePage() {
               : 'Listening with your browser · ums and self-corrections cleaned up'}
         </p>
       )}
+      {provider?.stt === 'browser' && (
+        <p className="text-[11.5px] text-text-secondary">Wispr Flow API: key not set (optional) · browser speech engine in use</p>
+      )}
       {(transcript || reply) && (
         <div className="w-full space-y-2 rounded-[var(--radius-xl)] border border-border bg-surface p-4 text-left shadow-[var(--shadow-card)]">
           {transcript && (

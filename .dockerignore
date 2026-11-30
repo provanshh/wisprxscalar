@@ -1,0 +1,12 @@
+**/node_modules
+dist
+out
+video
+docs
+design-reference
+.git
+.claude
+.env
+server/.env
+*.local
+*.log
