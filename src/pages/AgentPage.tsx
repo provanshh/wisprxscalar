@@ -63,6 +63,8 @@ export function AgentPage() {
   const agentRef = useRef(agent);
   agentRef.current = agent;
   const [messages, setMessages] = useState<Msg[]>([]);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
   const [quick, setQuick] = useState<string[]>(START_TILES.map((s) => s.text).slice(0, 3));
   const [mic, setMic] = useState<Mic>('idle');
   const [handsFree, setHandsFree] = useState(true);
@@ -285,7 +287,15 @@ export function AgentPage() {
     if (busy.current || voiceService.isListening()) return;
     try {
       setMic('listening');
-      const text = await voiceService.startListening(agentRef.current.lang === 'en' ? 'en' : 'hi');
+      // Recent turns go to Wispr Flow as conversation context, so follow-ups like
+      // "haan wahi wala" or a corrected locality are transcribed in context.
+      const text = await voiceService.startListening(agentRef.current.lang === 'en' ? 'en' : 'hi', {
+        surface: 'sos-agent',
+        messages: messagesRef.current.slice(-8).map((m) => ({
+          role: m.from === 'agent' ? 'assistant' : 'user',
+          content: m.text,
+        })),
+      });
       if (!alive.current) return;
       await handleUser(text);
     } catch {

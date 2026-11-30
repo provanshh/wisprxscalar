@@ -80,7 +80,7 @@ export function useVoiceCommand() {
     if (voiceState === 'understanding' || voiceState === 'speaking') return;
     try {
       setVoiceState('listening');
-      const text = await voiceService.startListening(i18n.language);
+      const text = await voiceService.startListening(i18n.language, { surface: 'helper' });
       await runTranscript(text);
     } catch (err) {
       console.warn('[voice]', err);

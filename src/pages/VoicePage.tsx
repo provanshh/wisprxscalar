@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '@/components/ui';
 import { useVoiceCommand } from '@/hooks/useVoiceCommand';
-import { stopSpeaking, voiceService } from '@/services/voice/voiceService';
+import { stopSpeaking, voiceService, type VoiceProviders } from '@/services/voice/voiceService';
 import { GREETING } from '@/services/agent/agentEngine';
 import { useAppStore } from '@/store/appStore';
 
@@ -19,7 +19,7 @@ export function VoicePage() {
   const transcript = useAppStore((s) => s.voiceTranscript);
   const reply = useAppStore((s) => s.voiceReply);
   const [typed, setTyped] = useState('');
-  const [provider, setProvider] = useState<'gnani' | 'browser' | null>(null);
+  const [provider, setProvider] = useState<VoiceProviders | null>(null);
 
   useEffect(() => {
     void voiceService.provider().then(setProvider);
@@ -80,9 +80,11 @@ export function VoicePage() {
       </p>
       {provider && (
         <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[12px] font-medium text-on-accent">
-          {provider === 'gnani'
-            ? 'Voice by Gnani AI · Prisma (speech-to-text) + Timbre (text-to-speech)'
-            : 'Browser voice (dev fallback) · set GNANI_API_KEY on the server'}
+          {provider.stt === 'wispr'
+            ? 'Listening with Wispr Flow · fillers and self-corrections cleaned up'
+            : provider.stt === 'gnani'
+              ? 'Listening with Gnani Prisma (fallback) · set WISPR_API_KEY for Wispr Flow'
+              : 'Listening with the browser · set WISPR_API_KEY on the server for Wispr Flow'}
         </p>
       )}
       {(transcript || reply) && (

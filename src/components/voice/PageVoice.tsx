@@ -124,7 +124,7 @@ export function PageVoice({ page, className }: { page: VoicePage; className?: st
       setReply('');
       setHeard('');
       setState('listening');
-      const text = await voiceService.startListening(i18n.language);
+      const text = await voiceService.startListening(i18n.language, { surface: page });
       setHeard(text);
       setState('thinking');
       await handle(text);

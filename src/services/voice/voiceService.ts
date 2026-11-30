@@ -21,32 +21,64 @@ export interface VoiceResult {
   tools: VoiceToolCall[];
 }
 
-export type VoiceProvider = 'gnani' | 'browser';
+/** Who turns speech into text: Wispr Flow (primary), Gnani Prisma (optional fallback) or the browser. */
+export type SttProvider = 'wispr' | 'gnani' | 'browser';
+/** Who speaks replies: the browser's own voice (default) or Gnani Timbre (opt-in on the server). */
+export type TtsProvider = 'browser' | 'gnani';
+
+export interface VoiceProviders {
+  stt: SttProvider;
+  tts: TtsProvider;
+}
+
+/**
+ * Optional context sent with the audio. Wispr Flow uses it to resolve names, places
+ * and ambiguous words ("B" vs "bee") from what was just said and what is on screen.
+ */
+export interface ListenContext {
+  surface?: string;
+  messages?: { role: 'user' | 'assistant'; content: string }[];
+  screen?: string;
+}
 
 export interface VoiceService {
   /** Records until silence/tap, returns the transcript. */
-  startListening(lang: string): Promise<string>;
+  startListening(lang: string, context?: ListenContext): Promise<string>;
   stopListening(): void;
   isListening(): boolean;
   speak(text: string, lang: string): Promise<void>;
   interpret(transcript: string, uiLang: string): VoiceResult;
-  provider(): Promise<VoiceProvider>;
+  provider(): Promise<VoiceProviders>;
 }
 
 /* ---------------- provider detection ---------------- */
 
-let providerPromise: Promise<VoiceProvider> | null = null;
-function detectProvider(): Promise<VoiceProvider> {
+const BROWSER_ONLY: VoiceProviders = { stt: 'browser', tts: 'browser' };
+let providerPromise: Promise<VoiceProviders> | null = null;
+function detectProvider(): Promise<VoiceProviders> {
   if (!providerPromise) {
     providerPromise = fetch(apiUrl('/api/voice/status'))
-      .then((r) => (r.ok ? r.json() : { gnani: false }))
-      .then((d: { gnani?: boolean }) => (d.gnani ? 'gnani' : 'browser') as VoiceProvider)
-      .catch(() => 'browser' as VoiceProvider);
+      .then((r) => (r.ok ? r.json() : BROWSER_ONLY))
+      .then(
+        (d: Partial<VoiceProviders>): VoiceProviders => ({
+          stt: d.stt === 'wispr' || d.stt === 'gnani' ? d.stt : 'browser',
+          tts: d.tts === 'gnani' ? 'gnani' : 'browser',
+        }),
+      )
+      .catch(() => BROWSER_ONLY);
   }
   return providerPromise;
 }
 
-/* ---------------- browser fallback (dev only) ---------------- */
+/** BCP-47 tag for the browser's speech engines. Hinglish is spoken/heard as hi-IN. */
+function bcp47(lang: string): string {
+  const l = (lang || 'en').toLowerCase();
+  if (l.startsWith('en')) return 'en-IN';
+  if (l.startsWith('hi')) return 'hi-IN';
+  return `${l.slice(0, 2)}-IN`;
+}
+
+/* ---------------- browser speech recognition (no key needed) ---------------- */
 
 type SpeechRec = {
   lang: string;
@@ -71,38 +103,36 @@ function browserListen(lang: string): Promise<string> {
     }
     const rec = new SR();
     browserRec = rec;
-    rec.lang = lang.startsWith('hi') ? 'hi-IN' : 'en-IN';
+    rec.lang = bcp47(lang);
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = (ev) => resolve(ev.results[0]?.[0]?.transcript ?? '');
     rec.onerror = () => reject(new Error('Listening failed'));
     rec.onend = () => {
       browserRec = null;
+      reject(new Error('No speech detected')); // no-op if a result already arrived
     };
     rec.start();
   });
 }
 
-function browserSpeak(text: string, lang: string): Promise<void> {
-  return new Promise((resolve) => {
-    if (!window.speechSynthesis) return resolve();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'en' ? 'en-IN' : 'hi-IN';
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  });
+/* ---------------- Wispr Flow / Gnani STT via our backend proxy ---------------- */
+
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
 }
 
-/* ---------------- Gnani (via our backend proxy) ---------------- */
-
-async function gnaniListen(lang: string): Promise<string> {
-  const wav = await recordWav();
-  const r = await fetch(apiUrl(`/api/voice/stt?lang=${encodeURIComponent(lang)}`), {
+async function serverListen(lang: string, context?: ListenContext): Promise<string> {
+  const wav = await recordWav(); // 16 kHz mono WAV, auto-stops on silence
+  const r = await fetch(apiUrl('/api/voice/stt'), {
     method: 'POST',
-    headers: { 'Content-Type': 'audio/wav' },
-    body: wav,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ audio: await blobToBase64(wav), lang, context }),
   });
   if (!r.ok) throw new Error(`STT failed (${r.status})`);
   const data = (await r.json()) as { transcript?: string };
@@ -111,12 +141,13 @@ async function gnaniListen(lang: string): Promise<string> {
   return text;
 }
 
-let currentAudio: HTMLAudioElement | null = null;
+/* ---------------- speaking replies ---------------- */
 
-/** Stop anything currently playing (Gnani audio or browser voice). */
+let currentAudio: HTMLAudioElement | null = null;
 let speakSeq = 0;
 let currentDone: (() => void) | null = null;
 
+/** Stop anything currently playing (server audio or browser voice) so the user can talk over it. */
 export function stopSpeaking() {
   speakSeq++;
   currentAudio?.pause();
@@ -127,8 +158,41 @@ export function stopSpeaking() {
   window.speechSynthesis?.cancel();
 }
 
+/** One consistent voice per language: prefer natural/online voices, then Google, then any match. */
+const voiceCache = new Map<string, SpeechSynthesisVoice | null>();
+function pickVoice(tag: string): SpeechSynthesisVoice | null {
+  if (voiceCache.has(tag)) return voiceCache.get(tag) ?? null;
+  const voices = window.speechSynthesis?.getVoices() ?? [];
+  if (!voices.length) return null; // not loaded yet; try again next time
+  const norm = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase();
+  const exact = voices.filter((v) => norm(v) === tag.toLowerCase());
+  const base = voices.filter((v) => norm(v).startsWith(tag.slice(0, 2).toLowerCase()));
+  const pool = exact.length ? exact : base;
+  const best =
+    pool.find((v) => /natural|online/i.test(v.name)) ?? pool.find((v) => /google/i.test(v.name)) ?? pool[0] ?? null;
+  voiceCache.set(tag, best);
+  return best;
+}
+if (typeof window !== 'undefined' && window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => voiceCache.clear();
+}
 
-async function gnaniSpeak(text: string, lang: string): Promise<void> {
+function browserSpeak(text: string, lang: string): Promise<void> {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = bcp47(lang);
+    const voice = pickVoice(u.lang);
+    if (voice) u.voice = voice;
+    currentDone = resolve;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function serverSpeak(text: string, lang: string): Promise<void> {
   const seq = ++speakSeq;
   const r = await fetch(apiUrl('/api/voice/tts'), {
     method: 'POST',
@@ -156,8 +220,9 @@ async function gnaniSpeak(text: string, lang: string): Promise<void> {
 /* ---------------- public service ---------------- */
 
 export const voiceService: VoiceService = {
-  async startListening(lang) {
-    return (await detectProvider()) === 'gnani' ? gnaniListen(lang) : browserListen(lang);
+  async startListening(lang, context) {
+    const { stt } = await detectProvider();
+    return stt === 'browser' ? browserListen(lang) : serverListen(lang, context);
   },
   stopListening() {
     if (isRecording()) stopRecording();
@@ -167,14 +232,13 @@ export const voiceService: VoiceService = {
     return isRecording() || browserRec !== null;
   },
   async speak(text, lang) {
-    // One voice only: Gnani Timbre when available. Never mix in the browser's (often male) voice.
-    if ((await detectProvider()) === 'gnani') {
+    if ((await detectProvider()).tts === 'gnani') {
       try {
-        await gnaniSpeak(text, lang);
+        await serverSpeak(text, lang);
+        return;
       } catch (err) {
-        console.warn('[voice] Gnani TTS failed (text still shown on screen)', err);
+        console.warn('[voice] server TTS failed, using the browser voice', err);
       }
-      return;
     }
     stopSpeaking();
     await browserSpeak(text, lang);
