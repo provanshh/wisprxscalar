@@ -118,7 +118,7 @@ function parseHospital(raw: string): string | null {
   if (/(किसी|kisi|koi|no|not|नहीं|nahi)\s+(hospital|अस्पताल)/i.test(raw)) return null;
   const m = raw.match(/([A-Za-zऀ-ॿ.'&-]+(?:\s+[A-Za-zऀ-ॿ.'&-]+){0,3})\s+(hospital|अस्पताल|हॉस्पिटल|nursing home)/i);
   if (m) {
-    const words = m[1]!.split(/\s+/).filter((w) => !/^(at|in|to|mein|me|में|the|patient|is|hai|ke|ki|for|units?|blood|chahiye|चाहिए|यूनिट|किसी|kisi|any|a)$/i.test(w) && !/\d/.test(w) && !/^(ab|a|b|o)[+-]?$/i.test(w) && !/(positive|negative)/i.test(w));
+    const words = m[1]!.split(/\s+/).filter((w) => !/^(at|in|to|mein|me|में|the|patient|is|hai|ke|ki|for|units?|blood|chahiye|चाहिए|यूनिट|किसी|kisi|any|a|ek|do|teen|chaar|char|paanch|panch|one|two|three|four|five|एक|दो|तीन|चार|पांच|पाँच)$/i.test(w) && !/\d/.test(w) && !/^(ab|a|b|o)[+-]?$/i.test(w) && !/(positive|negative)/i.test(w));
     const name = words.slice(-3).join(' ');
     if (name) return `${name} ${m[2]!}`.replace(/\s+/g, ' ').trim();
   }
