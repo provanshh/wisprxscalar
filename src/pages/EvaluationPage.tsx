@@ -5,6 +5,7 @@ import {
   Brain,
   Droplet,
   ExternalLink,
+  FileText,
   GitBranch,
   HeartPulse,
   Languages,
@@ -24,7 +25,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import { loadMermaid } from '@/components/evaluation/EvaluationModal';
-import { AUTHOR, DEMO_VIDEO_URL, GITHUB_URL } from '@/lib/links';
+import { AUTHOR, DECK_URL, DEMO_VIDEO_URL, GITHUB_URL } from '@/lib/links';
 import { WisprFlowPanel } from '@/components/evaluation/WisprFlowPanel';
 
 
@@ -417,6 +418,14 @@ export function EvaluationPage() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          <a
+            href={DECK_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden h-10 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-semibold text-primary-dark transition-colors hover:bg-accent-soft sm:inline-flex"
+          >
+            <FileText className="size-4" /> Deck
+          </a>
           <a
             href={GITHUB_URL}
             target="_blank"

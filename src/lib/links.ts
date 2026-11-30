@@ -5,6 +5,9 @@ export const DEMO_VIDEO_URL: string = import.meta.env.VITE_DEMO_VIDEO_URL || 'ht
 
 export const GITHUB_URL = 'https://github.com/provanshh/wisprxscalar';
 
+/** Pitch deck (PDF, 20 pages): Google Drive copy; the same file is in the repo at docs/HelpMe-pitch-deck.pdf. */
+export const DECK_URL = 'https://drive.google.com/file/d/1ajexPxpjDzD5pIAIZ54sdxdaATLk7qqV/view?usp=sharing';
+
 export const AUTHOR = {
   name: 'Vansh Singla',
   college: 'Maharaja Agrasen Institute of Technology, Delhi',

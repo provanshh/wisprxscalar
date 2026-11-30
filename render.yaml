@@ -1,0 +1,17 @@
+# One-click deploy on Render (https://render.com):
+#   Dashboard -> New -> Blueprint -> connect github.com/provanshh/wisprxscalar -> Apply
+# Builds the same Dockerfile that `docker compose up` uses and serves app + API on one HTTPS URL.
+# Free plan sleeps after ~15 min idle (first visit then takes ~1 min); see README > Deploy.
+services:
+  - type: web
+    name: helpme-wisprxscalar
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "4001"
