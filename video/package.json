@@ -11,6 +11,7 @@
     "studio": "remotion studio src/index.ts",
     "prerender": "node scripts/make-sfx.mjs",
     "render": "remotion render src/index.ts HelpMeDemo out/helpme-demo.mp4 --concurrency=2 --crf=20",
+    "postrender": "remotion ffmpeg -hide_banner -v error -y -i out/helpme-demo.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/helpme-demo-final.mp4",
     "stills": "node scripts/stills.mjs",
     "typecheck": "tsc --noEmit -p ."
   },

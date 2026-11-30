@@ -1,6 +1,6 @@
 # HelpMe demo video
 
-A ~2:50 flat-vector product video, made with [Remotion](https://www.remotion.dev) (React → MP4). Every scene shows a real HelpMe feature with a voice example; sound effects and the music bed are synthesised in code.
+A 2:44 flat-vector product video, made with [Remotion](https://www.remotion.dev) (React → MP4). Every scene shows a real HelpMe feature with a voice example; sound effects and the music bed are synthesised in code.
 
 | Scene | What it shows |
 |---|---|
@@ -23,7 +23,7 @@ A ~2:50 flat-vector product video, made with [Remotion](https://www.remotion.dev
 ```bash
 npm install
 npm run studio          # preview and scrub in the browser
-npm run render          # -> out/helpme-demo.mp4 (sound effects are generated first)
+npm run render          # -> out/helpme-demo-final.mp4 (sound effects generated first, loudness set to -16 LUFS after)
 npm run script:export   # rewrite VOICEOVER_SCRIPT.md from src/script.ts
 ```
 
