@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import QRCode from 'qrcode';
-import { AUTHOR, COLLEGE, GITHUB_URL, LINKS, LIVE_URL, TOTAL_SLIDES, VIDEO_URL } from '../src/deck/data.ts';
+import { AUTHOR, COLLEGE, GITHUB_URL, LINKS, START_URL, TOTAL_SLIDES, VIDEO_URL } from '../src/deck/data.ts';
 import { GAP, SCENES, estimateSeconds } from '../src/script.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,7 +23,7 @@ fs.mkdirSync(path.dirname(pdfPath), { recursive: true });
 
 /* 1 · QR codes */
 for (const [name, url] of [
-  ['qr-live', LIVE_URL],
+  ['qr-live', START_URL],
   ['qr-video', VIDEO_URL],
   ['qr-github', GITHUB_URL],
 ]) {

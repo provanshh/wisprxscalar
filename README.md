@@ -17,6 +17,7 @@ by **Vansh Singla**, Maharaja Agrasen Institute of Technology, Delhi
 
 | What | Link |
 |---|---|
+| 🚀 **Start here** (wakes the server, then opens the app) | **https://provanshh.github.io/wisprxscalar/** |
 | 🌐 **Live demo** | **https://helpme-wisprxscalar.onrender.com** |
 | ▶️ **Demo video** (2:44, YouTube) | https://www.youtube.com/watch?v=2SG1fdlW3Ck |
 | 📄 **Pitch deck** (PDF, 20 pages) | [Google Drive](https://drive.google.com/file/d/1ajexPxpjDzD5pIAIZ54sdxdaATLk7qqV/view?usp=sharing) · [in this repo](docs/HelpMe-pitch-deck.pdf) |
@@ -27,7 +28,9 @@ by **Vansh Singla**, Maharaja Agrasen Institute of Technology, Delhi
 
 ## For judges: a 3-minute tour of the live app
 
-Use **Chrome or Edge**. Allow the **microphone** when asked; location is optional (it falls back to Rohini, Delhi). The `?demo=1` links skip the first-visit setup. If the free server was asleep, the first load can take up to a minute.
+> **Start at [provanshh.github.io/wisprxscalar](https://provanshh.github.io/wisprxscalar/).** The live demo runs on a free server that sleeps when idle. That page loads instantly, wakes the server, shows a live "waking up… ready ✓" status (usually 30–60 s), and then gives you the buttons and this same tour.
+
+Use **Chrome or Edge**. Allow the **microphone** when asked; location is optional (it falls back to Rohini, Delhi). The `?demo=1` links skip the first-visit setup.
 
 | # | Open | Do this |
 |---|---|---|
@@ -222,7 +225,7 @@ The same Docker image runs anywhere. It must be **HTTPS** so browsers allow the 
 1. Sign in at [render.com](https://render.com) with GitHub.
 2. **New → Blueprint** → pick `provanshh/wisprxscalar` → **Apply**. Render builds the `Dockerfile` (about 5–8 minutes).
 3. Open the `https://<name>.onrender.com` URL and check `/api/health`.
-4. Free services sleep after ~15 minutes idle, so the first visit then waits ~1 minute. During judging, either use the paid Starter plan, or ping `https://<name>.onrender.com/api/health` every 10 minutes with a free uptime monitor (for example UptimeRobot).
+4. Free services sleep after ~15 minutes idle. The start page [`docs/index.html`](docs/index.html), served by GitHub Pages (Settings → Pages → branch `main`, folder `/docs`), loads instantly, wakes the server and shows when it is ready.
 
 **Other hosts:** Railway, Fly.io, Google Cloud Run or any VPS: point them at the `Dockerfile`; they set `PORT` and give you HTTPS.
 

@@ -25,7 +25,7 @@ import {
 import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, Person } from '../ui';
-import { AUTHOR, COLLEGE, EMAIL, GITHUB_URL, linksOn, LIVE_URL, VIDEO_URL } from './data';
+import { AUTHOR, COLLEGE, EMAIL, GITHUB_URL, linksOn, START_LABEL, VIDEO_URL } from './data';
 import { Bars, Box, Bullets, GithubIcon, IconTile, LinkPill, Mark, Slide, Stat, Tag } from './kit';
 
 const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
@@ -456,7 +456,7 @@ export const S18: React.FC = () => {
         </div>
         <div style={{ fontSize: 22, opacity: 0.85 }}>then open /evaluation · npm test → 20 passing</div>
       </Box>
-      <LinkPill x={l.x - 90} y={l.y - 250} w={l.w} h={l.h} icon={Globe} label="Try it live" sub={short(LIVE_URL)} filled />
+      <LinkPill x={l.x - 90} y={l.y - 250} w={l.w} h={l.h} icon={Globe} label="Try it live" sub={START_LABEL} filled />
       <LinkPill x={v.x - 90} y={v.y - 250} w={v.w} h={v.h} icon={CirclePlay} label="Watch the demo" sub={short(VIDEO_URL)} />
       <LinkPill x={g.x - 90} y={g.y - 250} w={g.w} h={g.h} icon={GithubIcon} label="Read the code" sub={short(GITHUB_URL)} />
     </Slide>
@@ -546,7 +546,7 @@ export const S20: React.FC = () => {
           {AUTHOR} · {COLLEGE} · {EMAIL}
         </div>
       </div>
-      {qr(l, 'deck/qr-live.svg', 'Try it live', short(LIVE_URL), Globe)}
+      {qr(l, 'deck/qr-live.svg', 'Try it live', START_LABEL, Globe)}
       {qr(v, 'deck/qr-video.svg', 'Watch the demo', short(VIDEO_URL), CirclePlay)}
       {qr(g, 'deck/qr-github.svg', 'Source on GitHub', short(GITHUB_URL), GithubIcon)}
     </Slide>

@@ -30,7 +30,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C } from '../ui';
 import { Person } from '../ui';
-import { AUTHOR, COLLEGE, GITHUB_URL, linksOn, LIVE_URL, VIDEO_URL } from './data';
+import { AUTHOR, COLLEGE, GITHUB_URL, linksOn, START_LABEL, VIDEO_URL } from './data';
 import { Bars, Box, Bullets, GithubIcon, IconTile, LinkPill, Mark, Slide, Stat, Tag } from './kit';
 
 const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
@@ -68,7 +68,7 @@ export const S1: React.FC = () => {
           <b>{AUTHOR}</b> <span style={{ color: 'rgba(255,255,255,0.65)' }}>· {COLLEGE}</span>
         </div>
       </div>
-      <LinkPill {...{ x: l.x - 90, y: l.y - 250, w: l.w, h: l.h }} icon={Globe} label="Try it live" sub={short(LIVE_URL)} filled />
+      <LinkPill {...{ x: l.x - 90, y: l.y - 250, w: l.w, h: l.h }} icon={Globe} label="Try it live" sub={START_LABEL} filled />
       <LinkPill {...{ x: v.x - 90, y: v.y - 250, w: v.w, h: v.h }} icon={CirclePlay} label="Watch the demo" sub="YouTube · 2:44" dark />
       <LinkPill {...{ x: g.x - 90, y: g.y - 250, w: g.w, h: g.h }} icon={GithubIcon} label="Source code" sub="provanshh/wisprxscalar" dark />
 
