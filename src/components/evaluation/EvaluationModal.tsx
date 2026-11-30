@@ -5,8 +5,8 @@ import { Icon, SmartImage, type IconName } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { IMAGES } from '@/lib/images';
 
-/** ▶ Paste your YouTube demo link here, e.g. 'https://youtu.be/XXXXXXXXXXX' */
-export const DEMO_VIDEO_URL = 'https://www.youtube.com/watch?v=lexpPCbPF2A';
+/** ▶ Demo video link: set VITE_DEMO_VIDEO_URL in .env (e.g. 'https://youtu.be/XXXXXXXXXXX'). Empty shows a placeholder. */
+export const DEMO_VIDEO_URL: string = import.meta.env.VITE_DEMO_VIDEO_URL ?? '';
 
 type Tab = 'video' | 'workflow' | 'details';
 
@@ -53,10 +53,10 @@ function Bullets({ items, dark }: { items: string[]; dark?: boolean }) {
 /* ---------------- Mermaid diagram (loaded from CDN at runtime) ---------------- */
 
 const FLOW = `flowchart TD
-  U(["User in an emergency<br/>Hindi · English · Hinglish"]):::user
+  U(["User in an emergency<br/>Hindi · English · Hinglish · panicked"]):::user
   M["Browser mic<br/>16 kHz WAV · auto-stop on silence"]
   P["HelpMe server proxy<br/>/api/voice/stt · key stays server-side"]
-  S{{"GNANI PRISMA v3.0 · Speech-to-Text<br/>hi-IN,en-IN code-mix · medical keyterms"}}:::gnani
+  S{{"WISPR FLOW · Speech-to-Text<br/>ums dropped · self-corrections applied<br/>medical dictionary · conversation context"}}:::wispr
   A{"HelpMe Agent<br/>what is needed?"}:::agent
   E["Emergency<br/>accident · labour · head injury · chest pain"]:::red
   B["Blood<br/>group · units"]:::red
@@ -69,7 +69,7 @@ const FLOW = `flowchart TD
   H1["Nearest places (OSM)<br/>route + Google Maps"]
   W["WhatsApp alert<br/>Accept / Reject"]:::wa
   C["Start code shared<br/>+ live location"]:::wa
-  T{{"GNANI TIMBRE v2.5 · Text-to-Speech<br/>Nalini · Devika · Poorvi (Hinglish)"}}:::gnani
+  T["Spoken reply<br/>browser voice · same language"]
   O(["Spoken reply in user's language"]):::user
 
   U --> M --> P --> S --> A
@@ -87,7 +87,7 @@ const FLOW = `flowchart TD
   T --> O
   O -.->|hands-free: listens again| U
 
-  classDef gnani fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff,font-weight:bold
+  classDef wispr fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff,font-weight:bold
   classDef agent fill:#f5a623,stroke:#2e4a36,stroke-width:2px,color:#1f2a22,font-weight:bold
   classDef user fill:#ffffff,stroke:#2e4a36,stroke-width:2px,color:#1c2820
   classDef red fill:#ffe3e1,stroke:#e5383b,stroke-width:2px,color:#1c2820
@@ -208,16 +208,16 @@ function VideoTab() {
 
 /* ---------------- WORKFLOW ---------------- */
 
-const GNANI_USES: { icon: IconName; title: string; points: string[] }[] = [
-  { icon: 'siren', title: 'SOS Agent', points: ['Hands-free loop: Prisma listens → agent acts → Timbre speaks', 'User never touches the screen'] },
+const WISPR_USES: { icon: IconName; title: string; points: string[] }[] = [
+  { icon: 'siren', title: 'SOS Agent', points: ['Hands-free loop: Wispr Flow listens → agent acts → reply spoken', 'Last 8 turns sent as context for follow-ups'] },
   { icon: 'mic', title: 'Voice on every page', points: ['Hospitals, Blood, Ambulance, Doctors, Pharmacy, Map', 'Off-page requests hand off to the agent'] },
-  { icon: 'languages', title: 'Hinglish / code-mix', points: ['Prisma "hi-IN,en-IN" + keyterms', 'Timbre hi-en voice (Poorvi) replies naturally'] },
-  { icon: 'shieldAlert', title: 'Spoken first aid', points: ['13 emergency types', 'Steps read aloud in caller’s language'] },
+  { icon: 'languages', title: 'Hinglish / code-mix', points: ['Flow gets hi + en together, never forced into one', 'Medical dictionary: blood groups, drugs, localities'] },
+  { icon: 'shieldAlert', title: 'Panic-proof input', points: ['“um… Rohini, nahi nahi, Pitampura” → “Pitampura”', 'Agent fills slots from what was meant'] },
 ];
 
 const FUTURE: { icon: IconName; title: string; point: string; tag?: string }[] = [
-  { icon: 'phone', title: 'Live phone-call agent', point: 'Toll-free call from any feature phone · Bolna.ai voice-call agents + Gnani Indic speech', tag: 'Next' },
-  { icon: 'activity', title: 'Streaming voice', point: 'Prisma WebSocket + Timbre SSE · sub-second, interruptible' },
+  { icon: 'phone', title: 'Live phone-call agent', point: 'Toll-free call from any feature phone · voice-call agent on the same Flow pipeline', tag: 'Next' },
+  { icon: 'activity', title: 'Streaming voice', point: 'Wispr Flow WebSocket API · partial transcripts, sub-second, interruptible' },
   { icon: 'ambulance', title: 'Real 108 / 102 dispatch', point: 'State operators + live vehicle GPS' },
   { icon: 'droplet', title: 'Live blood stock', point: 'e-RaktKosh / blood-bank dashboards' },
   { icon: 'shieldCheck', title: 'Verification', point: 'ABDM facility registry · DigiLocker Aadhaar' },
@@ -248,7 +248,7 @@ function WorkflowTab() {
       <section className="space-y-3">
         <Title eyebrow="System workflow">One sentence → help on the way</Title>
         <div className="flex flex-wrap gap-2 text-[12px] font-semibold">
-          <span className="rounded-full bg-primary px-3 py-1 text-white">Gnani AI</span>
+          <span className="rounded-full bg-primary px-3 py-1 text-white">Wispr Flow</span>
           <span className="rounded-full bg-accent px-3 py-1 text-on-accent">HelpMe agent</span>
           <span className="rounded-full bg-sos-soft px-3 py-1 text-sos">Emergency / blood</span>
           <span className="rounded-full bg-[#d9fdd3] px-3 py-1 text-[#128c4a]">WhatsApp (demo)</span>
@@ -257,9 +257,9 @@ function WorkflowTab() {
       </section>
 
       <section className="space-y-3">
-        <Title eyebrow="Gnani AI usage">Where Gnani powers HelpMe</Title>
+        <Title eyebrow="Wispr Flow usage">Where Wispr Flow powers HelpMe</Title>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {GNANI_USES.map((g) => (
+          {WISPR_USES.map((g) => (
             <div key={g.title} className="rounded-2xl bg-primary p-4 text-white">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary-dark">
                 <Icon name={g.icon} size={18} />
@@ -282,17 +282,17 @@ function WorkflowTab() {
             </thead>
             <tbody className="divide-y divide-border bg-surface">
               <tr>
-                <td className="px-4 py-2.5 font-mono text-[12px]">POST /stt/v3</td>
-                <td className="px-4 py-2.5">prisma-v3.0 · hi-IN,en-IN · keyterms</td>
+                <td className="px-4 py-2.5 font-mono text-[12px]">Wispr Flow POST /api</td>
+                <td className="px-4 py-2.5">16 kHz WAV · language hi + en · app type “ai” · dictionary · conversation</td>
                 <td className="px-4 py-2.5">Every spoken request</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-mono text-[12px]">POST /api/v1/tts/inference</td>
-                <td className="px-4 py-2.5">timbre-v2.5 · Nalini / Devika / Poorvi · WAV</td>
+                <td className="px-4 py-2.5 font-mono text-[12px]">speechSynthesis</td>
+                <td className="px-4 py-2.5">Browser voice · hi-IN / en-IN · one voice per language</td>
                 <td className="px-4 py-2.5">Every reply + first aid</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-mono text-[12px]">X-API-Key-ID</td>
+                <td className="px-4 py-2.5 font-mono text-[12px]">Authorization: Bearer</td>
                 <td className="px-4 py-2.5">Node proxy only</td>
                 <td className="px-4 py-2.5">Key never reaches browser</td>
               </tr>
@@ -345,7 +345,7 @@ const SOURCES = [
 ];
 
 const CRITERIA: { k: string; v: string[] }[] = [
-  { k: 'Gnani usage', v: ['Prisma STT + Timbre TTS in every voice flow', 'Hinglish code-mix, 3 voices, server-side keys'] },
+  { k: 'Voice-first', v: ['Wispr Flow speech-to-text in every voice flow', 'Hinglish code-mix, conversation context, server-side key'] },
   { k: 'Real-world impact', v: ['Golden-hour emergencies, blood, ambulance', 'Built for non-English, low-literacy users'] },
   { k: 'Working product', v: ['Real OSM hospitals / pharmacies / blood banks', 'Agent acts instantly + spoken first aid'] },
   { k: 'Innovation', v: ['Voice-first agent with live WhatsApp flow', 'Voice on every page, hand-off to agent'] },
@@ -446,7 +446,7 @@ function DetailsTab() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-success/40 bg-success/5 p-4">
             <p className="font-semibold text-success">Real</p>
-            <Bullets items={['Gnani Prisma STT + Timbre TTS', 'OpenStreetMap places + routes', 'Agent logic + first aid']} />
+            <Bullets items={['Wispr Flow speech-to-text', 'OpenStreetMap places + routes', 'Agent logic + first aid']} />
           </div>
           <div className="rounded-2xl border border-border bg-surface-low p-4">
             <p className="font-semibold text-text-secondary">Demo / simulated (labelled)</p>

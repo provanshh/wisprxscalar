@@ -26,7 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import { DEMO_VIDEO_URL, loadMermaid } from '@/components/evaluation/EvaluationModal';
 
-export const GITHUB_URL = 'https://github.com/provanshh/helpme-gnaniai-vansh';
+export const GITHUB_URL = 'https://github.com/provanshh/wisprxscalar';
 
 function toEmbed(url: string): string | null {
   const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
@@ -39,16 +39,16 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
   {
     id: 'flow',
     title: 'User workflow',
-    sub: 'Speak → Gnani → agent acts → Gnani speaks',
+    sub: 'Speak → Wispr Flow → agent acts → reply spoken',
     icon: Workflow,
     src: `flowchart TD
     A([User opens HelpMe]) --> B{How?}
     B -- "Red SOS button" --> C[SOS Agent]
     B -- "Voice on a service page" --> D[Page voice box]
     B -- "Tap a service / map" --> M[Live map + cards]
-    C --> E["🎙️ Speak · Hindi / English / Hinglish"]
+    C --> E["🎙️ Speak · Hindi / English / Hinglish<br/>panicked, with ums and corrections"]
     D --> E
-    E --> F["Gnani Prisma v3.0 · speech → text"]:::gnani
+    E --> F["Wispr Flow · speech → clean text<br/>fillers dropped · self-corrections applied"]:::wispr
     F --> G["Agent: language + task<br/>fills every slot from one sentence"]:::agent
     G -->|"emergency · 13 types"| H["🚑 Nearest ambulance + hospital alert"]:::sos
     H --> H2["Critical banner + first-aid steps"]:::sos
@@ -61,52 +61,47 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
     I2 --> W["💬 WhatsApp alert (demo)"]
     H --> W
     W --> W2["Accept → start code → live location → verified"]
-    H2 --> Z["Gnani Timbre v2.5 · speaks reply in user's language"]:::gnani
+    H2 --> Z["Reply spoken in the user's language"]
     I2 --> Z
     J --> Z
     K --> Z
     X --> Z
-    classDef gnani fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
+    classDef wispr fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
     classDef agent fill:#fff3db,stroke:#f5a623,stroke-width:2px,color:#1c2820
     classDef sos fill:#ffe3e1,stroke:#e5383b,color:#1c2820`,
   },
   {
-    id: 'gnani',
-    title: 'Gnani round trip',
-    sub: '1 Prisma call + 1 Timbre call per request',
+    id: 'wispr',
+    title: 'Wispr Flow round trip',
+    sub: '1 Flow call per turn, with conversation context',
     icon: AudioLines,
     src: `sequenceDiagram
     autonumber
     actor U as User
     participant B as Browser
     participant S as HelpMe server
-    participant P as Gnani Prisma v3.0
+    participant W as Wispr Flow API
     participant A as Agent engine
-    participant T as Gnani Timbre v2.5
-    U->>B: "Mujhe B+ blood chahiye, 2 units"
+    U->>B: "B+ blood chahiye, um, do units, Rohini mein, nahi nahi, Pitampura"
     Note over B: 16 kHz WAV · auto-stop on 1.2 s silence
-    B->>S: POST /api/voice/stt (audio/wav)
-    S->>P: POST /stt/v3 · prisma-v3.0 · hi-IN,en-IN · medical keyterms
-    P-->>S: transcript + detected language
-    S-->>B: { transcript }
+    B->>S: POST /api/voice/stt { audio, lang, context }
+    S->>W: POST /api · app type "ai" · hi + en · medical dictionary · last 8 turns
+    W-->>S: "B+ blood chahiye, do units, Pitampura mein"
+    S-->>B: { transcript, provider: wispr-flow }
     B->>A: agentStep(transcript)
     A-->>B: actions run at once + reply text
-    B->>S: POST /api/voice/tts { text, lang }
-    S->>T: POST /api/v1/tts/inference · timbre-v2.5 · Poorvi / Nalini / Devika
-    T-->>S: WAV audio
-    S-->>B: audio/wav
-    B-->>U: 🔊 "Ho gaya — 4 blood banks mile, 6 donors alerted"`,
+    B-->>U: 🔊 "Ho gaya — Pitampura ke paas 4 blood banks mile, 6 donors alerted"`,
   },
   {
     id: 'arch',
     title: 'Architecture',
-    sub: 'React · Express proxy · Gnani · OSM',
+    sub: 'React · Express proxy · Wispr Flow · OSM',
     icon: Network,
     src: `flowchart LR
     subgraph Client["Browser · React 19 + Vite"]
       UI["Pages: Home · SOS Agent · Services · Map · WhatsApp"]
       REC["recorder.ts · 16 kHz WAV"]
-      VS["voiceService.ts · Gnani provider"]
+      VS["voiceService.ts · Wispr first, browser fallback"]
       AG["agentEngine.ts · rule-based agent"]:::agent
       ST["Zustand stores (persist)"]
       MAP["MapLibre GL · radar · routes"]
@@ -124,18 +119,18 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
       PR --> MS --- SNAP
       PR --> OV
     end
-    subgraph Gnani["Gnani AI · api.vachana.ai"]
-      STT["Prisma v3.0 · STT"]:::gnani
-      TTS["Timbre v2.5 · TTS"]:::gnani
+    subgraph Wispr["Wispr Flow API"]
+      STT["Voice interface API · speech → clean text"]:::wispr
     end
-    VS -- WAV --> VR
-    VR -- "X-API-Key-ID (server only)" --> STT
-    VR -- "X-API-Key-ID (server only)" --> TTS
+    SPK["Browser speech · speaks replies"]
+    VS -- "base64 WAV + context" --> VR
+    VR -- "Bearer key (server only)" --> STT
+    VS --> SPK
     UI --> PR
     UI --> OT
     OV --> OSM["OpenStreetMap"]
     MAP -.-> GM["Google Maps links"]
-    classDef gnani fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
+    classDef wispr fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
     classDef agent fill:#fff3db,stroke:#f5a623,stroke-width:2px,color:#1c2820`,
   },
   {
@@ -144,15 +139,15 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
     sub: 'Act first, ask later',
     icon: Brain,
     src: `flowchart LR
-    T["Transcript from Gnani Prisma"]:::gnani --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
+    T["Clean transcript from Wispr Flow"]:::wispr --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
     L --> K["detectTask()<br/>emergency · blood · ambulance · hospital ·<br/>doctor · pharmacy · medicine"]
     K --> S["Slot filling<br/>group · units · hospital · emergency · location"]
     S --> R["agentStep() → actions run immediately<br/>no 'shall I start?'"]:::agent
     R --> O["Reply in the same language"]
-    O --> V["Gnani Timbre v2.5 speaks"]:::gnani
+    O --> V["Spoken back to the user"]
     K -->|no match| N["Off-topic guard"]
     N --> O
-    classDef gnani fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
+    classDef wispr fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
     classDef agent fill:#fff3db,stroke:#f5a623,stroke-width:2px,color:#1c2820`,
   },
   {
@@ -288,14 +283,14 @@ const ABOUT: { icon: LucideIcon; t: string; d: string }[] = [
   { icon: MessageCircle, t: 'WhatsApp (demo)', d: 'Accept · start code · live location' },
 ];
 
-const GNANI_USES = [
-  'SOS agent: every turn, in and out',
+const WISPR_USES = [
+  'SOS agent: every turn, with the last 8 turns as context',
   'Voice box on all 5 service pages',
-  'AI helper greets and answers in Hinglish',
-  'First aid read aloud until help arrives',
+  'Medical dictionary: blood groups, drugs, localities',
+  'Self-corrections applied: "Rohini, nahi, Pitampura"',
 ];
 
-const STACK = ['React 19', 'TypeScript', 'Vite 8', 'Tailwind v4', 'Zustand', 'Framer Motion', 'MapLibre', 'Express', 'OpenStreetMap', 'Mermaid'];
+const STACK = ['React 19', 'TypeScript', 'Vite 8', 'Tailwind v4', 'Zustand', 'Framer Motion', 'MapLibre', 'Express', 'OpenStreetMap', 'Web Speech', 'Mermaid'];
 
 function Card({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return <div className={`min-h-0 rounded-3xl border border-border bg-surface p-4 shadow-sm xl:p-5 ${className}`}>{children}</div>;
@@ -454,22 +449,22 @@ export function EvaluationPage() {
           </ul>
         </Card>
 
-        {/* gnani + workflows */}
+        {/* wispr + workflows */}
         <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 xl:gap-4">
           <Card className="shrink-0 border-2 !border-accent">
-            <Eyebrow>How Gnani AI is used</Eyebrow>
+            <Eyebrow>How Wispr Flow is used</Eyebrow>
             <div className="flex items-stretch gap-1.5">
               {[
-                { icon: Mic, t: 'Prisma v3.0', d: 'Speech → text · hi-IN,en-IN + medical keyterms', g: true },
+                { icon: Mic, t: 'Wispr Flow', d: 'Speech → clean text · ums and corrections removed', g: true },
                 { icon: Brain, t: 'HelpMe agent', d: 'Understands, acts at once', g: false },
-                { icon: Volume2, t: 'Timbre v2.5', d: 'Text → speech · Nalini · Devika · Poorvi', g: true },
+                { icon: Volume2, t: 'Spoken reply', d: 'Browser voice, same language', g: false },
               ].map((s, i) => (
                 <div key={s.t} className="flex flex-1 items-center gap-1.5">
                   <div
                     className={`flex h-full flex-1 flex-col rounded-2xl p-2.5 ${s.g ? 'bg-primary text-white ring-2 ring-accent' : 'bg-accent-soft text-text'}`}
                   >
                     <s.icon className={`size-5 ${s.g ? 'text-accent' : 'text-accent-dark'}`} />
-                    <p className="mt-1 font-[family-name:var(--font-display)] text-[14px] leading-tight font-semibold">{s.g ? `Gnani ${s.t}` : s.t}</p>
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-[14px] leading-tight font-semibold">{s.t}</p>
                     <p className={`mt-0.5 text-[11.5px] leading-snug ${s.g ? 'text-white/75' : 'text-text-secondary'}`}>{s.d}</p>
                   </div>
                   {i < 2 && <ArrowRight className="size-4 shrink-0 text-outline" />}
@@ -477,10 +472,10 @@ export function EvaluationPage() {
               ))}
             </div>
             <p className="mt-3 rounded-xl bg-primary-dark px-3 py-2 text-center text-[13.5px] font-bold text-accent">
-              Every voice request = 1 Prisma call + 1 Timbre call
+              Every voice turn = 1 Wispr Flow call, with conversation context
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
-              {GNANI_USES.map((u) => (
+              {WISPR_USES.map((u) => (
                 <li key={u} className="flex gap-1.5 text-[12.5px] leading-snug text-text-muted">
                   <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" /> {u}
                 </li>
@@ -488,7 +483,7 @@ export function EvaluationPage() {
             </ul>
             <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-semibold">
               <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
-                <Languages className="size-3" /> Hindi · English · Hinglish
+                <Languages className="size-3" /> Hindi · English · Hinglish · 100+ languages
               </span>
               <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
                 <ShieldCheck className="size-3" /> API key server-side only
@@ -522,14 +517,14 @@ export function EvaluationPage() {
         {/* bottom strip */}
         <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-surface px-4 py-2.5 lg:col-span-12">
           <span className="eyebrow">Tech stack</span>
-          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">Gnani Prisma + Timbre</span>
+          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">Wispr Flow API</span>
           {STACK.map((s) => (
             <span key={s} className="rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-text-muted">
               {s}
             </span>
           ))}
           <span className="ml-auto text-[12px] text-text-secondary">
-            Built by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
+            Built by voice with Wispr Flow by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
           </span>
           <span className="flex items-center gap-3 text-[11px] text-text-secondary">
             <span className="flex items-center gap-1">
