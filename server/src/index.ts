@@ -61,6 +61,18 @@ async function main() {
   app.use('/api/emergency-numbers', emergencyRouter);
   app.use('/api/ambulances', ambulancesRouter);
   app.use('/api/stream', streamRouter);
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+
+  // Production / Docker: serve the built web app (npm run build -> dist/) from the same port.
+  const webDir = config.staticDir;
+  if (webDir && fs.existsSync(path.join(webDir, 'index.html'))) {
+    app.use('/assets', express.static(path.join(webDir, 'assets'), { maxAge: '30d', immutable: true }));
+    app.use(express.static(webDir, { index: false, maxAge: '1h' }));
+    app.get('*', (_req, res) => res.sendFile(path.join(webDir, 'index.html'))); // SPA routes
+    console.log(`[helpme-server] serving the web app from ${webDir}`);
+  }
 
   const server = app.listen(config.port, () => {
     console.log(`[helpme-server] http://localhost:${config.port} (store=${mode})`);
