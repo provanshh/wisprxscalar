@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon, SmartImage } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -39,10 +39,12 @@ export function OnboardingPage() {
   const [selected, setSelected] = useState<string>(language || 'hi');
   const [step, setStep] = useState<1 | 2>(1);
 
+  // Where the visitor was going before onboarding (deep links keep working).
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const finish = () => {
     setLanguage(selected === 'en' ? 'en' : 'hi');
     setOnboarded(true);
-    navigate('/', { replace: true });
+    navigate(from && !from.startsWith('/onboarding') ? from : '/', { replace: true });
   };
 
   return (
@@ -138,7 +140,7 @@ export function OnboardingPage() {
                 Voice works in all of these through your browser's speech engine (best in Chrome or Edge). Screen text is available in English and Hindi.
               </p>
 
-              <div className="mt-auto pt-8">
+              <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={() => setStep(2)}
@@ -148,6 +150,9 @@ export function OnboardingPage() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary-dark transition-transform group-hover:translate-x-1">
                     <Icon name="chevronRight" size={20} strokeWidth={2.5} />
                   </span>
+                </button>
+                <button type="button" onClick={finish} className="h-14 rounded-full px-6 text-[15px] font-semibold text-primary hover:bg-primary-soft">
+                  Skip setup →
                 </button>
               </div>
             </motion.div>

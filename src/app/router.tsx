@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { AdminPage } from '@/pages/AdminPage';
 import { AgentPage } from '@/pages/AgentPage';
@@ -24,9 +24,21 @@ import { SosPage } from '@/pages/SosPage';
 import { VoicePage } from '@/pages/VoicePage';
 import { useAppStore } from '@/store/appStore';
 
+/**
+ * First visit goes through onboarding, then back to the page that was asked for.
+ * `?demo=1` on any app link skips onboarding (for judges and shared demo links).
+ */
 function RequireOnboarded({ children }: { children: ReactNode }) {
   const onboarded = useAppStore((s) => s.onboarded);
-  if (!onboarded) return <Navigate to="/onboarding" replace />;
+  const setOnboarded = useAppStore((s) => s.setOnboarded);
+  const location = useLocation();
+  const demo = new URLSearchParams(location.search).has('demo');
+  useEffect(() => {
+    if (demo && !onboarded) setOnboarded(true);
+  }, [demo, onboarded, setOnboarded]);
+  if (!onboarded && !demo) {
+    return <Navigate to="/onboarding" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />;
+  }
   return children;
 }
 
