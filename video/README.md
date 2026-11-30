@@ -1,6 +1,6 @@
 # HelpMe demo video
 
-A 2:44 flat-vector product video, made with [Remotion](https://www.remotion.dev) (React → MP4). Every scene shows a real HelpMe feature with a voice example; sound effects and the music bed are synthesised in code.
+A 2:44 flat-vector product video ([watch on YouTube](https://www.youtube.com/watch?v=2SG1fdlW3Ck)), made with [Remotion](https://www.remotion.dev) (React → MP4). Every scene shows a real HelpMe feature with a voice example; sound effects and the music bed are synthesised in code.
 
 | Scene | What it shows |
 |---|---|

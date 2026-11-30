@@ -9,6 +9,11 @@
 `React 19` · `TypeScript` · `Vite 8` · `Tailwind v4` · `Express` · `MapLibre` · `OpenStreetMap` · `Web Speech` · **`Wispr Flow + MCP`**
 
 Built for **India Runs on Voice**, the Scaler × Wispr hackathon · Track: **Healthcare**
+by **Vansh Singla**, Maharaja Agrasen Institute of Technology, Delhi
+
+### ▶️ [Watch the 2:44 demo video](https://www.youtube.com/watch?v=2SG1fdlW3Ck) · 📄 [Pitch deck (PDF)](docs/HelpMe-pitch-deck.pdf)
+
+[![HelpMe demo video](https://img.youtube.com/vi/2SG1fdlW3Ck/hqdefault.jpg)](https://www.youtube.com/watch?v=2SG1fdlW3Ck)
 
 **🎯 Judges: open [`/evaluation`](http://localhost:5173/evaluation) for the demo video, impact, voice pipeline and every workflow diagram, and its [Wispr Flow tab](http://localhost:5173/evaluation#wispr) (`/evaluation#wispr`) for where Wispr Flow fits, time saved and who it helps.**
 
@@ -400,7 +405,7 @@ Compared with the earlier [HelpMe repo](https://github.com/provanshh/helpme-gnan
 
 **HelpMe: madad, bas ek sentence door.**
 
-Made in Delhi by **Vansh Singla** · [vs.vansh19@gmail.com](mailto:vs.vansh19@gmail.com) · [github.com/provanshh](https://github.com/provanshh)
+Made in Delhi by **Vansh Singla**, Maharaja Agrasen Institute of Technology · [vs.vansh19@gmail.com](mailto:vs.vansh19@gmail.com) · [github.com/provanshh](https://github.com/provanshh)
 
 Built for **India Runs on Voice** (Scaler × Wispr)
 
