@@ -1,5 +1,5 @@
 /**
- * Mic capture -> 16 kHz mono 16-bit WAV (a format Gnani Prisma accepts).
+ * Mic capture -> 16 kHz mono 16-bit WAV (the format the Wispr Flow API expects).
  * Stops automatically after ~1.2 s of silence once speech was heard, after maxMs,
  * or when stopRecording() is called (tap again).
  */

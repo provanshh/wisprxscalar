@@ -615,7 +615,7 @@ export function AgentPage() {
             </span>
             <span>
               <span className="block font-[family-name:var(--font-display)] text-[17px] font-semibold text-white">HelpMe Agent</span>
-              <span className="text-[12px] text-accent">Gnani AI voice · Prisma + Timbre</span>
+              <span className="text-[12px] text-accent">Voice agent · listening with Wispr Flow</span>
             </span>
           </div>
           <button
