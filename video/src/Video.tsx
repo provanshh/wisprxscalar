@@ -10,7 +10,8 @@ const SCENES: Record<string, React.FC<SceneProps>> = { s01: S01, s02: S02, s03: 
 /** Scenes whose big on-screen words already say the line. */
 const NO_SUBTITLES = new Set(['s01', 's13']);
 
-export const HelpMeDemo: React.FC = () => {
+/** `clean` hides subtitles and the progress bar (used for pitch-deck screenshots). */
+export const HelpMeDemo: React.FC<{ clean?: boolean }> = ({ clean = false }) => {
   const { scenes, total } = buildTimeline();
   const frame = useCurrentFrame();
   const t = frame / FPS;
@@ -56,7 +57,7 @@ export const HelpMeDemo: React.FC = () => {
       </Sequence>
 
       {/* subtitles for the narrator */}
-      {current && (
+      {current && !clean && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, display: 'flex', justifyContent: 'center' }}>
           <div style={{ maxWidth: 1560, background: 'rgba(21,38,27,0.86)', color: '#fff', borderRadius: 22, padding: '14px 30px', fontSize: 34, fontWeight: 500, lineHeight: 1.35, textAlign: 'center' }}>
             {current.text}
@@ -65,7 +66,7 @@ export const HelpMeDemo: React.FC = () => {
       )}
 
       {/* progress */}
-      <div style={{ position: 'absolute', left: 0, top: 0, height: 7, width: `${(t / total) * 100}%`, background: C.accent }} />
+      {!clean && <div style={{ position: 'absolute', left: 0, top: 0, height: 7, width: `${(t / total) * 100}%`, background: C.accent }} />}
     </AbsoluteFill>
   );
 };

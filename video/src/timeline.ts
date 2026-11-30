@@ -1,27 +1,9 @@
 import manifest from './voice-manifest.json';
-import { SCENES, estimateSeconds, type Line, type SceneScript } from './script';
+import { GAP, SCENES, estimateSeconds, type Line, type SceneScript } from './script';
 
 export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
-const GAP = 0.3; // seconds between lines inside a scene
-
-/** Minimum on-screen time per scene, so animations finish even if a line is short. */
-const MIN_SEC: Record<string, number> = {
-  s01: 6.5,
-  s02: 12,
-  s03: 8,
-  s04: 19,
-  s05: 21,
-  s06: 13,
-  s07: 10,
-  s08: 15,
-  s09: 8,
-  s10: 10,
-  s11: 17,
-  s12: 9,
-  s13: 6,
-};
 
 type Manifest = Record<string, { file: string; sec: number; gain?: number }>;
 const voice = manifest as Manifest;
@@ -55,7 +37,7 @@ export function buildTimeline(): { scenes: TimedScene[]; total: number; hasVoice
       t += dur;
       return tl;
     });
-    const duration = Math.max(MIN_SEC[s.id] ?? 6, t + s.tail);
+    const duration = Math.max(s.minSec, t + s.tail);
     const scene: TimedScene = { script: s, from: at, duration, lines };
     at += duration;
     return scene;

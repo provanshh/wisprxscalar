@@ -11,6 +11,9 @@
 
 export type Speaker = 'narrator' | 'user' | 'agent';
 
+/** Seconds between lines inside a scene. */
+export const GAP = 0.3;
+
 export interface Line {
   id: string;
   speaker: Speaker;
@@ -27,6 +30,8 @@ export interface SceneScript {
   lead: number;
   /** Seconds the scene holds after the last line. */
   tail: number;
+  /** Minimum on-screen time, so animations finish even if the lines are short. */
+  minSec: number;
   lines: Line[];
 }
 
@@ -34,6 +39,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's01',
     title: 'Hook: 2 AM',
+    minSec: 6.5,
     lead: 0.6,
     tail: 0.5,
     lines: [
@@ -49,6 +55,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's02',
     title: 'The problem',
+    minSec: 12,
     lead: 0.2,
     tail: 0.5,
     lines: [
@@ -64,6 +71,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's03',
     title: 'Meet HelpMe',
+    minSec: 8,
     lead: 0.4,
     tail: 0.6,
     lines: [
@@ -79,6 +87,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's04',
     title: 'Panic-proof voice (Wispr Flow idea)',
+    minSec: 19,
     lead: 0.4,
     tail: 0.8,
     lines: [
@@ -101,6 +110,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's05',
     title: 'SOS agent',
+    minSec: 21,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -130,6 +140,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's06',
     title: 'Find blood',
+    minSec: 13,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -152,6 +163,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's07',
     title: 'WhatsApp alerts',
+    minSec: 10,
     lead: 0.3,
     tail: 0.8,
     lines: [
@@ -167,6 +179,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's08',
     title: 'Voice on every page',
+    minSec: 15,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -196,6 +209,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's09',
     title: 'Live map',
+    minSec: 8,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -211,6 +225,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's10',
     title: 'Donors and languages',
+    minSec: 10,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -226,6 +241,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's11',
     title: 'Built with Wispr Flow',
+    minSec: 17,
     lead: 0.4,
     tail: 0.8,
     lines: [
@@ -241,6 +257,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's12',
     title: 'Impact',
+    minSec: 9,
     lead: 0.3,
     tail: 0.6,
     lines: [
@@ -256,6 +273,7 @@ export const SCENES: SceneScript[] = [
   {
     id: 's13',
     title: 'Close',
+    minSec: 6,
     lead: 0.3,
     tail: 2.2,
     lines: [
