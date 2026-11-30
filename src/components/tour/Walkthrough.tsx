@@ -14,7 +14,7 @@ const STEPS = [
   {
     target: 'evaluation',
     title: 'Evaluation for judges',
-    body: 'Demo video, the full workflow diagram (how Wispr Flow turns panicked speech into clean commands), impact data and future scope — all in one place.',
+    body: 'Demo video, the full workflow diagram (how panicked speech becomes clean commands, and where Wispr Flow fits), impact data and future scope — all in one place.',
   },
   {
     target: 'services',

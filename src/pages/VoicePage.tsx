@@ -81,10 +81,10 @@ export function VoicePage() {
       {provider && (
         <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[12px] font-medium text-on-accent">
           {provider.stt === 'wispr'
-            ? 'Listening with Wispr Flow · fillers and self-corrections cleaned up'
+            ? 'Listening with the Wispr Flow API · then HelpMe clean-up'
             : provider.stt === 'gnani'
-              ? 'Listening with Gnani Prisma (fallback) · set WISPR_API_KEY for Wispr Flow'
-              : 'Listening with the browser · set WISPR_API_KEY on the server for Wispr Flow'}
+              ? 'Listening with Gnani (optional fallback) · then HelpMe clean-up'
+              : 'Listening with your browser · ums and self-corrections cleaned up'}
         </p>
       )}
       {(transcript || reply) && (

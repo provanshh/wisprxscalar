@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/appStore';
 
 /**
  * Side tag fixed to the right edge, vertically centred.
- * Tap = talk (Wispr Flow speech-to-text → intent → action → spoken reply). Shows a small status bubble while active.
+ * Tap = talk (speech-to-text → clean-up → intent → action → spoken reply). Shows a small status bubble while active.
  */
 export function VoiceTag() {
   const { t } = useTranslation();
@@ -63,7 +63,7 @@ export function VoiceTag() {
                 <span className="font-semibold text-primary">HelpMe:</span> {reply}
               </p>
             )}
-            <p className="mt-2 text-[11px] text-text-secondary">Listening with Wispr Flow</p>
+            <p className="mt-2 text-[11px] text-text-secondary">Speak naturally · ums and corrections cleaned up</p>
           </motion.div>
         )}
       </AnimatePresence>

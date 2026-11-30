@@ -1,6 +1,6 @@
 /**
  * Rule-based intent parser for English, Hindi (Devanagari) and Hinglish (Roman).
- * Turns a speech transcript (Wispr Flow or browser) into app actions + a short reply in the user's language.
+ * Turns a cleaned speech transcript into app actions + a short reply in the user's language.
  */
 import type { VoiceResult, VoiceToolCall } from './voiceService';
 

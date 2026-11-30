@@ -54,9 +54,9 @@ function Bullets({ items, dark }: { items: string[]; dark?: boolean }) {
 
 const FLOW = `flowchart TD
   U(["User in an emergency<br/>Hindi · English · Hinglish · panicked"]):::user
-  M["Browser mic<br/>16 kHz WAV · auto-stop on silence"]
-  P["HelpMe server proxy<br/>/api/voice/stt · key stays server-side"]
-  S{{"WISPR FLOW · Speech-to-Text<br/>ums dropped · self-corrections applied<br/>medical dictionary · conversation context"}}:::wispr
+  M["Browser mic<br/>auto-stop on silence"]
+  P["Speech-to-text<br/>browser Web Speech · hi-IN / en-IN"]
+  S{{"HELPME CLEAN-UP<br/>ums dropped · self-corrections applied<br/>'Saroj, nahi nahi, AIIMS' → AIIMS"}}:::wispr
   A{"HelpMe Agent<br/>what is needed?"}:::agent
   E["Emergency<br/>accident · labour · head injury · chest pain"]:::red
   B["Blood<br/>group · units"]:::red
@@ -209,15 +209,15 @@ function VideoTab() {
 /* ---------------- WORKFLOW ---------------- */
 
 const WISPR_USES: { icon: IconName; title: string; points: string[] }[] = [
-  { icon: 'siren', title: 'SOS Agent', points: ['Hands-free loop: Wispr Flow listens → agent acts → reply spoken', 'Last 8 turns sent as context for follow-ups'] },
-  { icon: 'mic', title: 'Voice on every page', points: ['Hospitals, Blood, Ambulance, Doctors, Pharmacy, Map', 'Off-page requests hand off to the agent'] },
-  { icon: 'languages', title: 'Hinglish / code-mix', points: ['Flow gets hi + en together, never forced into one', 'Medical dictionary: blood groups, drugs, localities'] },
-  { icon: 'shieldAlert', title: 'Panic-proof input', points: ['“um… Rohini, nahi nahi, Pitampura” → “Pitampura”', 'Agent fills slots from what was meant'] },
+  { icon: 'languages', title: 'Plan by voice', points: ['Planning calls and user interviews in Wispr Notetaker', 'Claude Code reads them over the Wispr Flow MCP (read-only)'] },
+  { icon: 'mic', title: 'Build by voice', points: ['Prompts, code and commits dictated with Flow (Ctrl+Win)', 'Project words in the Flow dictionary'] },
+  { icon: 'shieldAlert', title: 'Panic-proof input', points: ['Flow-style clean-up in the app: ums dropped', '“Saroj, nahi nahi, AIIMS” → AIIMS hospital'] },
+  { icon: 'siren', title: 'Flow API ready', points: ['Server adapter + tests for the Wispr Flow API', 'Switched on once API access is approved'] },
 ];
 
 const FUTURE: { icon: IconName; title: string; point: string; tag?: string }[] = [
-  { icon: 'phone', title: 'Live phone-call agent', point: 'Toll-free call from any feature phone · voice-call agent on the same Flow pipeline', tag: 'Next' },
-  { icon: 'activity', title: 'Streaming voice', point: 'Wispr Flow WebSocket API · partial transcripts, sub-second, interruptible' },
+  { icon: 'phone', title: 'Live phone-call agent', point: 'Toll-free call from any feature phone · same agent and clean-up pipeline', tag: 'Next' },
+  { icon: 'activity', title: 'Wispr Flow API', point: 'Flow speech-to-text with conversation context, once API access is approved' },
   { icon: 'ambulance', title: 'Real 108 / 102 dispatch', point: 'State operators + live vehicle GPS' },
   { icon: 'droplet', title: 'Live blood stock', point: 'e-RaktKosh / blood-bank dashboards' },
   { icon: 'shieldCheck', title: 'Verification', point: 'ABDM facility registry · DigiLocker Aadhaar' },
@@ -248,7 +248,7 @@ function WorkflowTab() {
       <section className="space-y-3">
         <Title eyebrow="System workflow">One sentence → help on the way</Title>
         <div className="flex flex-wrap gap-2 text-[12px] font-semibold">
-          <span className="rounded-full bg-primary px-3 py-1 text-white">Wispr Flow</span>
+          <span className="rounded-full bg-primary px-3 py-1 text-white">Clean-up</span>
           <span className="rounded-full bg-accent px-3 py-1 text-on-accent">HelpMe agent</span>
           <span className="rounded-full bg-sos-soft px-3 py-1 text-sos">Emergency / blood</span>
           <span className="rounded-full bg-[#d9fdd3] px-3 py-1 text-[#128c4a]">WhatsApp (demo)</span>
@@ -257,7 +257,7 @@ function WorkflowTab() {
       </section>
 
       <section className="space-y-3">
-        <Title eyebrow="Wispr Flow usage">Where Wispr Flow powers HelpMe</Title>
+        <Title eyebrow="Wispr Flow">Planned, built and cleaned up by voice</Title>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {WISPR_USES.map((g) => (
             <div key={g.title} className="rounded-2xl bg-primary p-4 text-white">
@@ -275,26 +275,36 @@ function WorkflowTab() {
           <table className="w-full text-left text-[13px]">
             <thead className="bg-primary text-white">
               <tr>
-                <th className="px-4 py-2.5 font-semibold">API</th>
-                <th className="px-4 py-2.5 font-semibold">Model · settings</th>
-                <th className="px-4 py-2.5 font-semibold">Used for</th>
+                <th className="px-4 py-2.5 font-semibold">Piece</th>
+                <th className="px-4 py-2.5 font-semibold">How</th>
+                <th className="px-4 py-2.5 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border bg-surface">
               <tr>
-                <td className="px-4 py-2.5 font-mono text-[12px]">Wispr Flow POST /api</td>
-                <td className="px-4 py-2.5">16 kHz WAV · language hi + en · app type “ai” · dictionary · conversation</td>
-                <td className="px-4 py-2.5">Every spoken request</td>
+                <td className="px-4 py-2.5 font-mono text-[12px]">SpeechRecognition</td>
+                <td className="px-4 py-2.5">Browser speech-to-text · hi-IN / en-IN</td>
+                <td className="px-4 py-2.5">Live · every spoken request</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-[12px]">cleanup.ts</td>
+                <td className="px-4 py-2.5">Fillers dropped · self-corrections applied · 20 tests</td>
+                <td className="px-4 py-2.5">Live · every transcript</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-mono text-[12px]">speechSynthesis</td>
-                <td className="px-4 py-2.5">Browser voice · hi-IN / en-IN · one voice per language</td>
-                <td className="px-4 py-2.5">Every reply + first aid</td>
+                <td className="px-4 py-2.5">Browser voice · one voice per language</td>
+                <td className="px-4 py-2.5">Live · every reply + first aid</td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 font-mono text-[12px]">Authorization: Bearer</td>
-                <td className="px-4 py-2.5">Node proxy only</td>
-                <td className="px-4 py-2.5">Key never reaches browser</td>
+                <td className="px-4 py-2.5 font-mono text-[12px]">Wispr Flow MCP</td>
+                <td className="px-4 py-2.5">Notetaker meetings → Claude Code (.mcp.json)</td>
+                <td className="px-4 py-2.5">Build workflow</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-[12px]">Wispr Flow API</td>
+                <td className="px-4 py-2.5">Server adapter · key stays on the server</td>
+                <td className="px-4 py-2.5">Ready · needs approved access</td>
               </tr>
             </tbody>
           </table>
@@ -345,7 +355,7 @@ const SOURCES = [
 ];
 
 const CRITERIA: { k: string; v: string[] }[] = [
-  { k: 'Voice-first', v: ['Wispr Flow speech-to-text in every voice flow', 'Hinglish code-mix, conversation context, server-side key'] },
+  { k: 'Voice-first', v: ['Every flow works by voice, replies spoken', 'Messy Hinglish cleaned up before the agent acts'] },
   { k: 'Real-world impact', v: ['Golden-hour emergencies, blood, ambulance', 'Built for non-English, low-literacy users'] },
   { k: 'Working product', v: ['Real OSM hospitals / pharmacies / blood banks', 'Agent acts instantly + spoken first aid'] },
   { k: 'Innovation', v: ['Voice-first agent with live WhatsApp flow', 'Voice on every page, hand-off to agent'] },
@@ -446,7 +456,7 @@ function DetailsTab() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-success/40 bg-success/5 p-4">
             <p className="font-semibold text-success">Real</p>
-            <Bullets items={['Wispr Flow speech-to-text', 'OpenStreetMap places + routes', 'Agent logic + first aid']} />
+            <Bullets items={['Browser speech-to-text + clean-up', 'OpenStreetMap places + routes', 'Agent logic + first aid']} />
           </div>
           <div className="rounded-2xl border border-border bg-surface-low p-4">
             <p className="font-semibold text-text-secondary">Demo / simulated (labelled)</p>

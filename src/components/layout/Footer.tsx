@@ -86,7 +86,7 @@ export function Footer() {
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-[12.5px] text-white/60 sm:flex-row sm:items-center sm:justify-between lg:px-10">
           <span>© 2026 HelpMe · Built for India Runs on Voice (Scaler × Wispr)</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Speech-to-text by <span className="font-semibold text-accent">Wispr Flow</span></span>
+            <span>Voice-first · <span className="font-semibold text-accent">speak naturally</span>, HelpMe cleans it up</span>
             <span>Map data © OpenStreetMap contributors</span>
             <span>Photos: Wikimedia Commons (free licences)</span>
             <span>Demo donors are simulated</span>

@@ -134,7 +134,7 @@ export function HomePage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
-            {t('home.poweredBy', 'Voice-first · speech-to-text by Wispr Flow')}
+            {t('home.poweredBy', 'Voice-first · speak naturally, even mid-panic')}
           </span>
         </div>
 
@@ -162,7 +162,7 @@ export function HomePage() {
                 <path id="circ" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
               </defs>
               <text fill="#fff" fontSize="11.5" fontWeight="600" letterSpacing="2.2">
-                <textPath href="#circ">WISPR FLOW · VOICE 24×7 ·</textPath>
+                <textPath href="#circ">VOICE FIRST · 24×7 · SOS ·</textPath>
               </text>
             </svg>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary-dark">

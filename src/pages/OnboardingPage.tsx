@@ -24,7 +24,7 @@ const LANGUAGES = [
 const PROMISES = [
   { icon: 'shieldCheck' as const, title: 'Private by default', body: 'Shared only with the ambulance or hospital you choose.' },
   { icon: 'navigation' as const, title: 'Fastest route', body: 'Nearest help sorted by real distance, with directions.' },
-  { icon: 'mic' as const, title: 'Voice in your language', body: 'Speak naturally, even mid-panic. Wispr Flow cleans it up.' },
+  { icon: 'mic' as const, title: 'Voice in your language', body: 'Speak naturally, even mid-panic. HelpMe cleans it up.' },
 ];
 
 export function OnboardingPage() {
@@ -135,7 +135,7 @@ export function OnboardingPage() {
                 })}
               </div>
               <p className="mt-3 text-[12.5px] text-text-secondary">
-                Voice works in all of these through Wispr Flow (100+ languages). Screen text is available in English and Hindi.
+                Voice works in all of these through your browser's speech engine (best in Chrome or Edge). Screen text is available in English and Hindi.
               </p>
 
               <div className="mt-auto pt-8">

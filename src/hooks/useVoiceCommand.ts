@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/appStore';
 
 /**
  * One voice loop for the whole app:
- * mic -> Wispr Flow (STT, browser fallback) -> intent -> app actions (map filter / navigate) -> spoken reply
+ * mic -> speech-to-text (browser, or a server engine) -> clean-up -> intent -> app actions (map filter / navigate) -> spoken reply
  */
 export function useVoiceCommand() {
   const { t, i18n } = useTranslation();

@@ -1,5 +1,7 @@
 /**
- * Wispr Flow voice interface API: speech-to-text that understands what people *meant*.
+ * Wispr Flow voice interface API adapter: speech-to-text that understands what people *meant*.
+ * Status: ready and unit-tested, OFF until Wispr approves API access (set WISPR_API_KEY).
+ * Today the app uses browser speech-to-text plus src/services/voice/cleanup.ts (same idea, done locally).
  * Docs: https://api-docs.wisprflow.ai/rest_api_transcribe
  *
  *   POST {WISPR_BASE_URL}/api

@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Siren,
   Users,
-  Volume2,
   Workflow,
   X,
   type LucideIcon,
@@ -39,7 +38,7 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
   {
     id: 'flow',
     title: 'User workflow',
-    sub: 'Speak → Wispr Flow → agent acts → reply spoken',
+    sub: 'Speak → clean-up → agent acts → reply spoken',
     icon: Workflow,
     src: `flowchart TD
     A([User opens HelpMe]) --> B{How?}
@@ -48,7 +47,8 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
     B -- "Tap a service / map" --> M[Live map + cards]
     C --> E["🎙️ Speak · Hindi / English / Hinglish<br/>panicked, with ums and corrections"]
     D --> E
-    E --> F["Wispr Flow · speech → clean text<br/>fillers dropped · self-corrections applied"]:::wispr
+    E --> F0["Browser speech-to-text"]
+    F0 --> F["HelpMe clean-up<br/>fillers dropped · self-corrections applied"]:::wispr
     F --> G["Agent: language + task<br/>fills every slot from one sentence"]:::agent
     G -->|"emergency · 13 types"| H["🚑 Nearest ambulance + hospital alert"]:::sos
     H --> H2["Critical banner + first-aid steps"]:::sos
@@ -71,37 +71,56 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
     classDef sos fill:#ffe3e1,stroke:#e5383b,color:#1c2820`,
   },
   {
-    id: 'wispr',
-    title: 'Wispr Flow round trip',
-    sub: '1 Flow call per turn, with conversation context',
+    id: 'voice',
+    title: 'Voice round trip',
+    sub: 'Messy speech in → what you meant → action',
     icon: AudioLines,
     src: `sequenceDiagram
     autonumber
     actor U as User
-    participant B as Browser
-    participant S as HelpMe server
-    participant W as Wispr Flow API
+    participant B as Browser speech-to-text
+    participant C as HelpMe clean-up
     participant A as Agent engine
-    U->>B: "B+ blood chahiye, um, do units, Rohini mein, nahi nahi, Pitampura"
-    Note over B: 16 kHz WAV · auto-stop on 1.2 s silence
-    B->>S: POST /api/voice/stt { audio, lang, context }
-    S->>W: POST /api · app type "ai" · hi + en · medical dictionary · last 8 turns
-    W-->>S: "B+ blood chahiye, do units, Pitampura mein"
-    S-->>B: { transcript, provider: wispr-flow }
-    B->>A: agentStep(transcript)
-    A-->>B: actions run at once + reply text
-    B-->>U: 🔊 "Ho gaya — Pitampura ke paas 4 blood banks mile, 6 donors alerted"`,
+    U->>B: "B+ blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital"
+    B->>C: raw transcript (often no punctuation)
+    Note over C: drop "um" · apply "nahi nahi" correction
+    C->>A: "B+ blood chahiye, do units, AIIMS hospital mein"
+    A-->>B: slots: B+ · 2 units · AIIMS hospital → actions run at once
+    B-->>U: 🔊 "Ho gaya — 4 blood banks mile, 6 donors alerted"
+    Note over U,A: The chat shows "Cleaned up · heard …" so nothing is hidden`,
+  },
+  {
+    id: 'build',
+    title: 'Built with Wispr Flow',
+    sub: 'Plan by voice · build by voice',
+    icon: Mic,
+    src: `flowchart LR
+    subgraph Plan["Plan by voice"]
+      N["Wispr Notetaker<br/>planning calls · user interviews"]
+      MCP["Wispr Flow MCP<br/>read-only · .mcp.json in this repo"]
+      N --> MCP
+    end
+    subgraph Build["Build by voice"]
+      D["Wispr Flow dictation<br/>Ctrl+Win · project dictionary"]
+      CC["Claude Code / VS Code"]
+      D -->|prompts · code · commits| CC
+    end
+    MCP -->|meeting notes → tasks| CC
+    CC --> GH["GitHub · small commits"]
+    GH --> APP["HelpMe"]
+    classDef wispr fill:#2e4a36,stroke:#f5a623,stroke-width:3px,color:#ffffff
+    class N,MCP,D wispr`,
   },
   {
     id: 'arch',
     title: 'Architecture',
-    sub: 'React · Express proxy · Wispr Flow · OSM',
+    sub: 'React · clean-up · Express · OSM',
     icon: Network,
     src: `flowchart LR
     subgraph Client["Browser · React 19 + Vite"]
       UI["Pages: Home · SOS Agent · Services · Map · WhatsApp"]
-      REC["recorder.ts · 16 kHz WAV"]
-      VS["voiceService.ts · Wispr first, browser fallback"]
+      REC["Web Speech API · speech-to-text"]
+      VS["voiceService.ts + cleanup.ts<br/>fillers · self-corrections"]:::wispr
       AG["agentEngine.ts · rule-based agent"]:::agent
       ST["Zustand stores (persist)"]
       MAP["MapLibre GL · radar · routes"]
@@ -119,12 +138,10 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
       PR --> MS --- SNAP
       PR --> OV
     end
-    subgraph Wispr["Wispr Flow API"]
-      STT["Voice interface API · speech → clean text"]:::wispr
-    end
+    STT["Wispr Flow API adapter<br/>ready · needs approved access"]
     SPK["Browser speech · speaks replies"]
-    VS -- "base64 WAV + context" --> VR
-    VR -- "Bearer key (server only)" --> STT
+    VS -. "optional server engine" .-> VR
+    VR -. "Bearer key (server only)" .-> STT
     VS --> SPK
     UI --> PR
     UI --> OT
@@ -139,7 +156,7 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
     sub: 'Act first, ask later',
     icon: Brain,
     src: `flowchart LR
-    T["Clean transcript from Wispr Flow"]:::wispr --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
+    T["Cleaned transcript<br/>(cleanup.ts)"]:::wispr --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
     L --> K["detectTask()<br/>emergency · blood · ambulance · hospital ·<br/>doctor · pharmacy · medicine"]
     K --> S["Slot filling<br/>group · units · hospital · emergency · location"]
     S --> R["agentStep() → actions run immediately<br/>no 'shall I start?'"]:::agent
@@ -283,11 +300,12 @@ const ABOUT: { icon: LucideIcon; t: string; d: string }[] = [
   { icon: MessageCircle, t: 'WhatsApp (demo)', d: 'Accept · start code · live location' },
 ];
 
+/** Where Wispr Flow fits: honest about what runs today and what waits on API access. */
 const WISPR_USES = [
-  'SOS agent: every turn, with the last 8 turns as context',
-  'Voice box on all 5 service pages',
-  'Medical dictionary: blood groups, drugs, localities',
-  'Self-corrections applied: "Rohini, nahi, Pitampura"',
+  'Plan: Notetaker meetings read by Claude Code over the Wispr Flow MCP',
+  'Build: prompts, code and commits dictated with Flow',
+  'Run: Flow-style clean-up of every spoken request',
+  'Ready: Flow API adapter + tests, switched on once access is approved',
 ];
 
 const STACK = ['React 19', 'TypeScript', 'Vite 8', 'Tailwind v4', 'Zustand', 'Framer Motion', 'MapLibre', 'Express', 'OpenStreetMap', 'Web Speech', 'Mermaid'];
@@ -452,12 +470,12 @@ export function EvaluationPage() {
         {/* wispr + workflows */}
         <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 xl:gap-4">
           <Card className="shrink-0 border-2 !border-accent">
-            <Eyebrow>How Wispr Flow is used</Eyebrow>
+            <Eyebrow>How voice works · where Wispr fits</Eyebrow>
             <div className="flex items-stretch gap-1.5">
               {[
-                { icon: Mic, t: 'Wispr Flow', d: 'Speech → clean text · ums and corrections removed', g: true },
-                { icon: Brain, t: 'HelpMe agent', d: 'Understands, acts at once', g: false },
-                { icon: Volume2, t: 'Spoken reply', d: 'Browser voice, same language', g: false },
+                { icon: Mic, t: 'Speech-to-text', d: 'Browser Web Speech · Hindi, English, Hinglish', g: false },
+                { icon: AudioLines, t: 'Clean-up', d: 'Ums dropped · “nahi nahi, X” → X', g: true },
+                { icon: Brain, t: 'HelpMe agent', d: 'Acts at once, replies aloud', g: false },
               ].map((s, i) => (
                 <div key={s.t} className="flex flex-1 items-center gap-1.5">
                   <div
@@ -472,7 +490,7 @@ export function EvaluationPage() {
               ))}
             </div>
             <p className="mt-3 rounded-xl bg-primary-dark px-3 py-2 text-center text-[13.5px] font-bold text-accent">
-              Every voice turn = 1 Wispr Flow call, with conversation context
+              “Saroj hospital, nahi nahi, AIIMS” → AIIMS hospital
             </p>
             <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
               {WISPR_USES.map((u) => (
@@ -483,10 +501,10 @@ export function EvaluationPage() {
             </ul>
             <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-semibold">
               <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
-                <Languages className="size-3" /> Hindi · English · Hinglish · 100+ languages
+                <Languages className="size-3" /> Hindi · English · Hinglish
               </span>
               <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
-                <ShieldCheck className="size-3" /> API key server-side only
+                <ShieldCheck className="size-3" /> 20 clean-up tests · no audio stored
               </span>
             </div>
           </Card>
@@ -517,7 +535,7 @@ export function EvaluationPage() {
         {/* bottom strip */}
         <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-surface px-4 py-2.5 lg:col-span-12">
           <span className="eyebrow">Tech stack</span>
-          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">Wispr Flow API</span>
+          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">Built with Wispr Flow + MCP</span>
           {STACK.map((s) => (
             <span key={s} className="rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-text-muted">
               {s}

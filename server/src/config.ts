@@ -26,7 +26,7 @@ export const config = {
   mapplsClientSecret: process.env.MAPPLS_CLIENT_SECRET ?? '',
   googlePlacesApiKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
   mapboxToken: process.env.VITE_MAPBOX_TOKEN ?? process.env.MAPBOX_TOKEN ?? '',
-  // Wispr Flow voice interface API: primary speech-to-text. Server-only.
+  // Wispr Flow voice interface API (approval-only access). Used first when a key is set. Server-only.
   // Docs: https://api-docs.wisprflow.ai
   wisprApiKey: process.env.WISPR_API_KEY?.trim() ?? '',
   wisprBaseUrl: (process.env.WISPR_BASE_URL ?? 'https://platform-api.wisprflow.ai/api/v1/dash').replace(/\/$/, ''),

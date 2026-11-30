@@ -6,7 +6,7 @@
  *                          -> { transcript, detectedLanguage, provider }
  *   POST /api/voice/tts    JSON { text, lang } -> audio/wav   (only when VOICE_TTS=gnani)
  *
- * Speech-to-text order: Wispr Flow (primary) -> Gnani Prisma (optional fallback) -> browser Web Speech
+ * Speech-to-text order: Wispr Flow (when API access is approved) -> Gnani Prisma (optional) -> browser Web Speech (default)
  * (the client uses the browser when status.stt is 'browser').
  * Speech output: the browser's own voice by default; Gnani Timbre only when VOICE_TTS=gnani.
  */
