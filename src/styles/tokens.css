@@ -1,0 +1,63 @@
+@theme {
+  /* HelpMe brand: deep forest green + bright amber (reference: green/yellow portfolio style) */
+  --color-primary: #2e4a36;
+  --color-primary-dark: #1f3626;
+  --color-primary-container: #3b5e45;
+  --color-primary-soft: #eaf2ec;
+  --color-primary-fixed: #cfe3d3;
+  --color-on-primary: #ffffff;
+
+  --color-accent: #f5a623;
+  --color-accent-dark: #d98c0a;
+  --color-accent-soft: #fff3db;
+  --color-on-accent: #1f2a22;
+
+  --color-sos: #e5383b;
+  --color-sos-dark: #b81d22;
+  --color-sos-soft: #ffe3e1;
+  --color-on-sos: #ffffff;
+
+  --color-text: #1c2820;
+  --color-text-secondary: #5c6a61;
+  --color-text-muted: #3d4a42;
+  --color-on-surface: #16211a;
+
+  --color-bg: #f8f9f5;
+  --color-surface: #ffffff;
+  --color-surface-low: #f2f5ef;
+  --color-surface-mid: #e8ede4;
+  --color-surface-high: #dde5d8;
+  --color-border: #e5e9e1;
+  --color-outline: #75847a;
+
+  --color-success: #2f9e5b;
+  --color-warning: #d98c0a;
+  --color-error: #c62828;
+
+  --font-sans: 'Outfit', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Outfit', 'Noto Sans Devanagari', system-ui, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-full: 9999px;
+
+  --shadow-card: 0 1px 2px rgb(28 40 32 / 0.04), 0 4px 14px -4px rgb(28 40 32 / 0.08);
+  --shadow-float: 0 12px 32px -8px rgb(28 40 32 / 0.18);
+  --shadow-sos: 0 12px 28px -6px rgb(229 56 59 / 0.45);
+  --shadow-voice: 0 16px 40px -8px rgb(46 74 54 / 0.45);
+  --shadow-accent: 0 10px 24px -8px rgb(245 166 35 / 0.6);
+
+  --spacing-touch: 3.5rem;
+  --breakpoint-desktop: 1024px;
+}
+
+:root {
+  color-scheme: light;
+  --header-h: 4rem;
+  --bottom-nav-h: 3.75rem;
+  --map-mobile-h: 50%;
+}
