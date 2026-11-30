@@ -20,8 +20,8 @@ async function main() {
   await loadSnapshots();
   const app = express();
   app.use(cors());
-  // Voice routes first: /stt needs the raw audio body, not JSON.
-  app.use('/api/voice', express.json({ limit: '64kb' }), voiceRouter);
+  // Voice routes first: /stt takes base64 WAV in JSON (or a raw audio/wav body), so it needs a bigger limit.
+  app.use('/api/voice', express.json({ limit: '16mb' }), voiceRouter);
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -31,6 +31,7 @@ async function main() {
       overpass: config.overpassEndpoints.length,
       mappls: config.enableMappls,
       google: config.enableGoogle,
+      wispr: Boolean(config.wisprApiKey),
       gnani: Boolean(config.gnaniApiKey),
     });
   });

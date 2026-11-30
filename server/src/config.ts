@@ -26,7 +26,13 @@ export const config = {
   mapplsClientSecret: process.env.MAPPLS_CLIENT_SECRET ?? '',
   googlePlacesApiKey: process.env.GOOGLE_PLACES_API_KEY ?? '',
   mapboxToken: process.env.VITE_MAPBOX_TOKEN ?? process.env.MAPBOX_TOKEN ?? '',
-  // Gnani (Prisma STT + Timbre TTS). Server-only.
+  // Wispr Flow voice interface API: primary speech-to-text. Server-only.
+  // Docs: https://api-docs.wisprflow.ai
+  wisprApiKey: process.env.WISPR_API_KEY?.trim() ?? '',
+  wisprBaseUrl: (process.env.WISPR_BASE_URL ?? 'https://platform-api.wisprflow.ai/api/v1/dash').replace(/\/$/, ''),
+  // Who speaks replies: 'browser' (default, Web Speech) or 'gnani' (Timbre, needs GNANI_API_KEY).
+  voiceTts: (process.env.VOICE_TTS ?? 'browser').trim().toLowerCase(),
+  // Gnani (Prisma STT + Timbre TTS): optional fallback only. Server-only.
   gnaniApiKey: process.env.GNANI_API_KEY?.trim() ?? '',
   gnaniBaseUrl: (process.env.GNANI_BASE_URL ?? 'https://api.vachana.ai').replace(/\/$/, ''),
   gnaniSttModel: process.env.GNANI_STT_MODEL ?? 'prisma-v3.0',
