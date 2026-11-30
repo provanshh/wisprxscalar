@@ -4,27 +4,26 @@
 
 ### Emergency medical help for India, one spoken sentence away.
 
-**Speak in Hindi, English or Hinglish, even mid-panic. HelpMe understands what you meant, acts at once, and replies in your language.**
-**Speech-to-text runs on the [Wispr Flow](https://wisprflow.ai) voice interface API.**
+**Speak in Hindi, English or Hinglish, even mid-panic. HelpMe works out what you meant, acts at once, and replies in your language.**
 
-`React 19` · `TypeScript` · `Vite 8` · `Tailwind v4` · `Express` · `MapLibre` · `OpenStreetMap` · **`Wispr Flow API`** · `Web Speech`
+`React 19` · `TypeScript` · `Vite 8` · `Tailwind v4` · `Express` · `MapLibre` · `OpenStreetMap` · `Web Speech` · **`Wispr Flow + MCP`**
 
 Built for **India Runs on Voice**, the Scaler × Wispr hackathon · Track: **Healthcare**
 
-**🎯 Judges: open [`/evaluation`](http://localhost:5173/evaluation): one screen with the demo video, impact, Wispr Flow usage and every workflow diagram.**
+**🎯 Judges: open [`/evaluation`](http://localhost:5173/evaluation): one screen with the demo video, impact, voice pipeline, how Wispr Flow is used and every workflow diagram.**
 
 </div>
 
-> **Built on earlier work.** HelpMe started as [helpme-gnaniai-vansh](https://github.com/provanshh/helpme-gnaniai-vansh) (an earlier voice challenge entry). This repo is the hackathon version: the voice layer is rebuilt around Wispr Flow, Gnani is reduced to an optional fallback, and the app, docs and judges' page are updated. See [What's new in this version](#whats-new-in-this-version).
+> **Built on earlier work.** HelpMe started as [helpme-gnaniai-vansh](https://github.com/provanshh/helpme-gnaniai-vansh) (an earlier voice challenge entry). This repo is the hackathon version: a new voice clean-up layer, Gnani reduced to an optional fallback, a Wispr Flow build workflow (dictation + MCP), and updated app, docs and judges' page. See [What's new in this version](#whats-new-in-this-version).
 
 ---
 
 ## Table of contents
 
 1. [Why HelpMe](#1-why-helpme)
-2. [Why Wispr Flow](#2-why-wispr-flow)
-3. [What it does](#3-what-it-does)
-4. [How the voice pipeline works](#4-how-the-voice-pipeline-works)
+2. [Panic-proof voice input](#2-panic-proof-voice-input)
+3. [How Wispr Flow is used](#3-how-wispr-flow-is-used)
+4. [What it does](#4-what-it-does)
 5. [Architecture](#5-architecture)
 6. [The SOS agent engine](#6-the-sos-agent-engine)
 7. [Data sources](#7-data-sources)
@@ -52,34 +51,102 @@ It's 2 AM and Papa has sudden chest pain. The family panics: *which hospital? wh
 
 ---
 
-## 2. Why Wispr Flow
+## 2. Panic-proof voice input
 
-People in an emergency don't speak in clean sentences. They say *"um"*, repeat themselves, switch between Hindi and English, and correct themselves halfway:
+People in an emergency don't speak in clean sentences. They say *"um"*, stutter, mix Hindi and English, and correct themselves halfway:
 
-> *"B positive blood chahiye, um, do units, Rohini mein, nahi nahi, Pitampura"*
+> *"B positive blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital"*
 
-A plain speech-to-text model writes all of that down, and the agent then has to guess which locality is right. **Wispr Flow is built to output what the person meant**: it drops fillers and applies self-corrections, so HelpMe gets
+A speech engine writes all of that down, and an agent then picks the wrong hospital. Wispr Flow's big idea is to output **what the person meant**. HelpMe applies the same idea to every spoken request with its own clean-up step ([`src/services/voice/cleanup.ts`](src/services/voice/cleanup.ts)):
 
-> *"B positive blood chahiye, do units, Pitampura mein"*
+| Heard | Agent reads |
+|---|---|
+| "…do units, Saroj hospital mein, nahi nahi, AIIMS hospital" | "…do units, AIIMS hospital mein" → hospital slot = **AIIMS hospital** |
+| "mujhe B positive nahi nahi O negative blood chahiye" | "mujhe O negative blood chahiye" |
+| "do units, no wait, teen units chahiye" | "teen units chahiye" |
+| "Um, matlab, Papa ko chest pain ho raha hai" | "Papa ko chest pain ho raha hai" |
+| "मुझे रोहिणी में नहीं नहीं पीतमपुरा में अस्पताल चाहिए" | "मुझे पीतमपुरा में अस्पताल चाहिए" |
 
-and fills the blood group, units and location correctly on the first try.
+- Works **with or without punctuation** (browser recognition usually returns none), in Hindi, English and Hinglish.
+- Corrections are typed when they can be: a blood group replaces the last blood group, a number the last number, a shared word ("hospital") anchors a multi-word name, and postpositions ("mein", "ke paas") stay attached.
+- Plain sentences are left alone: *"mujhe ambulance nahi chahiye"* is a negation, not a correction.
+- **Nothing is hidden:** when the clean-up changes a sentence, the SOS chat shows *"Cleaned up · heard …"* under it.
+- **20 unit tests** (`npm test`), including sentences that must stay unchanged.
 
-How HelpMe uses the Flow API (`server/src/voice/wispr.ts`):
-
-| Flow API field | What HelpMe sends | Why |
-|---|---|---|
-| `audio` | 16 kHz mono WAV (base64), recorded in the browser with silence auto-stop | The format Flow expects |
-| `language` | `["hi", "en"]` or `["en", "hi"]` (never just one) | Two codes let Flow handle code-mixed Hinglish instead of forcing one language |
-| `context.app.type` | `"ai"` | The user is talking to an agent, not writing an email |
-| `context.dictionary_context` | Blood groups, drug names, Delhi localities, "chahiye", "jaldi" … | Gets medical terms and place names right |
-| `context.conversation` | The last 8 turns of the SOS agent chat | Follow-ups like *"haan, wahi wala"* are transcribed in context |
-| `Authorization: Bearer` | Key kept on the Node server only | The browser never sees it |
-
-**Fallbacks:** with no `WISPR_API_KEY`, the browser's built-in speech recognition is used. Gnani Prisma is an optional server fallback only if you set `GNANI_API_KEY`.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser speech-to-text
+    participant C as HelpMe clean-up
+    participant A as Agent engine
+    U->>B: "B+ blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital"
+    B->>C: raw transcript (often no punctuation)
+    Note over C: drop "um" · apply "nahi nahi" correction
+    C->>A: "B+ blood chahiye, do units, AIIMS hospital mein"
+    A-->>B: B+ · 2 units · AIIMS hospital → actions run at once
+    B-->>U: 🔊 "Ho gaya — 4 blood banks mile, 6 donors alerted"
+```
 
 ---
 
-## 3. What it does
+## 3. How Wispr Flow is used
+
+Wispr Flow is used in three places: to **plan**, to **build**, and (once API access is approved) to **listen** inside the app.
+
+```mermaid
+flowchart LR
+    subgraph Plan["Plan by voice"]
+      N["Wispr Notetaker<br/>planning calls · user interviews"]
+      MCP["Wispr Flow MCP<br/>read-only · .mcp.json"]
+      N --> MCP
+    end
+    subgraph Build["Build by voice"]
+      D["Wispr Flow dictation<br/>Ctrl+Win · project dictionary"]
+      CC["Claude Code / VS Code"]
+      D -->|prompts · code · commits| CC
+    end
+    MCP -->|meeting notes → tasks| CC
+    CC --> GH["GitHub · small commits"]
+```
+
+### Plan by voice: Wispr Flow MCP
+
+This repo ships a project MCP config ([`.mcp.json`](.mcp.json)) that connects Claude Code to the **Wispr Flow MCP server** (`https://api.wisprflow.ai/connect/mcp`). It is **read-only** access to your own Wispr Flow account: Notetaker meeting summaries, notes, transcripts, attendees and calendar events. It cannot read dictation history or change anything.
+
+How it fits the build: record planning calls, the Wispr master class, or a short talk with a doctor or a family about emergencies in **Wispr Notetaker**, then ask Claude Code things like *"read my last HelpMe planning call and turn the action items into tasks"* or *"pull quotes from the interview with Dr. X for the impact section"*.
+
+Setup (needs Notetaker and MCP access on your Wispr Flow account):
+
+1. Open Claude Code in this folder and approve the `wispr-flow` project server when asked.
+2. Sign in with your Wispr Flow account in the browser when it asks you to authorise (no API key).
+3. Check with `claude mcp get wispr-flow`.
+
+> The MCP is a **developer tool**. It is never exposed to HelpMe users, because it reads the developer's own meetings.
+
+### Build by voice: Wispr Flow dictation
+
+- Hold **Ctrl+Win** (Windows) or **Fn** (Mac) and speak prompts into Claude Code, Cursor or VS Code, code comments and commit messages.
+- Add project words to Flow's dictionary so they come out right: *HelpMe, Pitampura, Rohini, MapLibre, Zustand, Overpass, agentEngine, cleanup.ts*.
+- In VS Code, turn on *Screen Reader Optimized* mode so Flow recognises variable names; in Cursor, say a file name ("tag cleanup dot ts") to attach it to the chat.
+
+### Listen in the app: Wispr Flow API (ready, needs approved access)
+
+The Wispr Flow voice interface API is approval-only. HelpMe includes a tested server adapter ([`server/src/voice/wispr.ts`](server/src/voice/wispr.ts)) that is **off by default** and switches on when `WISPR_API_KEY` is set:
+
+| Flow API field | What HelpMe sends | Why |
+|---|---|---|
+| `audio` | 16 kHz mono WAV (base64) | The format Flow expects |
+| `language` | `["hi", "en"]` or `["en", "hi"]` | Two codes keep code-mixed Hinglish from being forced into one language |
+| `context.app.type` | `"ai"` | The user is talking to an agent |
+| `context.dictionary_context` | Blood groups, drug names, Delhi localities | Medical terms and place names come out right |
+| `context.conversation` | Last 8 turns of the SOS chat | Follow-ups are transcribed in context |
+
+Speech-to-text order on the server: **Wispr Flow** (if a key is set) → **Gnani** (optional) → otherwise the browser does it. The clean-up step runs on every transcript either way.
+
+---
+
+## 4. What it does
 
 | Feature | What happens |
 |---|---|
@@ -95,55 +162,19 @@ How HelpMe uses the Flow API (`server/src/voice/wispr.ts`):
 
 ---
 
-## 4. How the voice pipeline works
-
-> **Every voice turn = 1 Wispr Flow call (speech → clean text). Replies are spoken by the browser in the same language.**
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as User
-    participant B as Browser (React)
-    participant S as HelpMe server (Express)
-    participant W as Wispr Flow API
-    participant A as Agent engine
-
-    U->>B: "B+ blood chahiye, um, do units, Rohini mein, nahi nahi, Pitampura"
-    Note over B: recorder.ts<br/>16 kHz WAV, auto-stop after 1.2 s silence
-    B->>S: POST /api/voice/stt { audio, lang, context }
-    S->>W: POST /api · language hi,en · app type "ai" · dictionary · last 8 turns
-    W-->>S: "B+ blood chahiye, do units, Pitampura mein"
-    S-->>B: { transcript, provider: "wispr-flow" }
-    B->>A: agentStep(transcript)
-    Note over A: detect language → detect task<br/>fill slots → act at once
-    A-->>B: actions + reply text (same language)
-    B-->>U: 🔊 speechSynthesis: "Ho gaya — Pitampura ke paas 4 blood banks mile, 6 donors alerted."
-```
-
-**Engineering details**
-
-- **Server-side proxy** (`server/src/routes/voice.ts`): keys never reach the browser. `/api/voice/status` tells the client which engines are live.
-- **Provider order for speech-to-text:** Wispr Flow → Gnani Prisma (only if configured) → browser Web Speech API.
-- **Speaking replies:** the browser's own voice by default, with one consistent voice per language (natural/online voices preferred). Gnani Timbre can be switched on with `VOICE_TTS=gnani`.
-- **Interruptible:** `stopSpeaking()` cancels the current reply so the user can talk over the agent.
-- **Tested:** unit tests for the Flow request body (`server/tests/wispr.test.ts`), and `server/scripts/test-wispr.mjs` checks a real key end to end.
-
----
-
 ## 5. Architecture
 
 ```mermaid
 flowchart LR
     subgraph Client["🖥️ Browser: React 19 + Vite"]
         UI["Pages<br/>Home · SOS Agent · Services · Map · WhatsApp · Donor"]
-        REC["recorder.ts<br/>16 kHz WAV + silence detect"]
-        VS["voiceService.ts<br/>Wispr first · browser fallback · stopSpeaking"]
-        SPK["speechSynthesis<br/>replies in hi-IN / en-IN"]
+        SR["Web Speech API<br/>speech-to-text"]
+        CL["cleanup.ts<br/>fillers · self-corrections"]
         AG["agentEngine.ts<br/>rule-based agent"]
-        ST["Zustand stores (persist)<br/>requests · donors · WhatsApp demo"]
-        MAP["MapLibre GL<br/>radar · markers · routes"]
-        UI --> REC --> VS
-        VS --> AG --> UI
+        SPK["speechSynthesis<br/>replies in hi-IN / en-IN"]
+        ST["Zustand stores (persist)"]
+        MAP["MapLibre GL"]
+        UI --> SR --> CL --> AG --> UI
         AG --> SPK
         AG --> ST
         UI --> MAP
@@ -154,20 +185,16 @@ flowchart LR
         PR["/api/places"]
         OT["/api/ambulances · /api/emergency-numbers<br/>/api/register · /api/stream (SSE)"]
         MS[("Memory store<br/>or Postgres/PostGIS")]
-        SNAP[("OSM snapshot<br/>163 places · Rohini, Delhi")]
-        OV["Overpass client<br/>parallel mirrors · 35 s timeout"]
+        OV["Overpass client<br/>parallel mirrors"]
         PR --> MS
         PR --> OV
-        MS --- SNAP
     end
 
-    WF["🟢 Wispr Flow API<br/>speech → clean text"]
-    GN["Gnani (optional fallback)"]
-    OSM["🌍 OpenStreetMap<br/>Overpass API"]
+    WF["Wispr Flow API<br/>ready · needs approved access"]
+    OSM["🌍 OpenStreetMap"]
 
-    VS -- "base64 WAV + context" --> VR
-    VR -- "Bearer key" --> WF
-    VR -. "only if configured" .-> GN
+    UI -. "optional server speech engine" .-> VR
+    VR -. "Bearer key" .-> WF
     UI -- "fetch" --> PR
     UI -- "fetch / SSE" --> OT
     OV --> OSM
@@ -175,10 +202,11 @@ flowchart LR
 
 | Decision | Why |
 |---|---|
-| Wispr Flow is called through a **server proxy** | Keeps the API key secret and lets us add context, dictionary and fallbacks in one place |
-| The agent is **rule-based, not an LLM** | Instant, predictable, works offline once loaded, and never invents medical advice. First-aid text is fixed and reviewed. |
+| **Clean-up runs in the browser** | Works with any speech engine, offline once loaded, and is fully testable |
+| The agent is **rule-based, not an LLM** | Instant, predictable, and never invents medical advice. First-aid text is fixed and reviewed. |
 | **Act first, ask later** | In emergencies a confirmation question wastes seconds. The agent starts with defaults (current location, nearest place) and corrects as the user adds detail. |
 | **OSM + bundled snapshot** | Real, free, open data. Overpass mirrors are queried in parallel and the bundled snapshot means the demo never shows an empty map. |
+| Speech keys stay on a **server proxy** | The browser never sees a Wispr or Gnani key |
 
 ---
 
@@ -188,9 +216,9 @@ File: `src/services/agent/agentEngine.ts`
 
 ```mermaid
 flowchart LR
-    T["Clean transcript<br/>from Wispr Flow"] --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
+    T["Cleaned transcript<br/>(cleanup.ts)"] --> L["nextLang()<br/>sticky Hindi / English / Hinglish"]
     L --> K["detectTask()<br/>emergency · blood · ambulance ·<br/>hospital · doctor · pharmacy · medicine"]
-    K --> S["Slot filling<br/>blood group · units · hospital ·<br/>emergency type · location"]
+    K --> S["Slot filling<br/>blood group · units · hospital ·<br/>emergency type"]
     S --> R["agentStep() → actions[] run immediately"]
     R --> O["Reply text in the user's language → spoken"]
     K -->|no match| N["Off-topic guard"]
@@ -219,12 +247,13 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| **Voice** | **Wispr Flow voice interface API** (speech-to-text) · Web Speech API (fallback recognition + spoken replies) · Gnani (optional fallback) |
+| **Voice** | Web Speech API (speech-to-text + spoken replies) · **HelpMe clean-up** (`cleanup.ts`) · Wispr Flow API adapter (ready) · Gnani (optional) |
+| **Build tools** | **Wispr Flow** dictation · **Wispr Flow MCP** for Claude Code · Claude Code |
 | Frontend | React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · React Router 7 · Zustand 5 · Framer Motion · Lucide · react-i18next |
 | Maps | MapLibre GL 6 · Mapbox GL (optional) · OpenStreetMap / Overpass |
 | Backend | Node · Express 4 · tsx · zod · dotenv · SSE for live updates |
 | Database | In-memory store by default; optional Postgres + PostGIS (`docker-compose.yml`) |
-| Audio | Web Audio API: mic capture → downsample to 16 kHz → WAV encode in the browser |
+| Tests | Node's built-in test runner (`npm test`, `npm run test:server`) |
 
 ---
 
@@ -232,32 +261,29 @@ flowchart LR
 
 ```
 wisprxscalar/
+├── .mcp.json                       # ⭐ Wispr Flow MCP for Claude Code (read-only Notetaker access)
 ├── server/                         # Express API
 │   ├── src/
-│   │   ├── voice/wispr.ts          # ⭐ Wispr Flow client: languages, dictionary, conversation context
-│   │   ├── voice/gnani.ts          # optional fallback (Prisma STT, Timbre TTS)
-│   │   ├── routes/voice.ts         # ⭐ /api/voice: status, stt, tts
+│   │   ├── voice/wispr.ts          # Wispr Flow API adapter (off until access is approved)
+│   │   ├── voice/gnani.ts          # optional fallback
+│   │   ├── routes/voice.ts         # /api/voice: status, stt, tts
 │   │   ├── routes/places.ts        # nearby hospitals / pharmacies / blood banks
-│   │   ├── routes/ambulances.ts · emergency.ts · register.ts · stream.ts · admin.ts
 │   │   ├── overpass/ · ingest/ · db/ · jobs/
-│   │   ├── config.ts               # env config
-│   │   └── index.ts                # app wiring
+│   │   └── index.ts
 │   ├── data/osm-rohini-delhi.json  # 163 real OSM places (offline demo)
-│   ├── scripts/test-wispr.mjs      # ⭐ checks your Wispr Flow key end to end
-│   └── tests/                      # node:test unit tests
+│   ├── scripts/test-wispr.mjs      # checks a Wispr Flow API key end to end
+│   └── tests/
 ├── src/
 │   ├── services/
-│   │   ├── voice/voiceService.ts   # ⭐ provider choice, listen (with context), speak, stopSpeaking
-│   │   ├── voice/recorder.ts       # ⭐ 16 kHz WAV recorder, silence auto-stop
-│   │   ├── voice/intent.ts         # page-level intent parser
+│   │   ├── voice/cleanup.ts        # ⭐ fillers + self-corrections (with cleanup.test.ts)
+│   │   ├── voice/voiceService.ts   # ⭐ listen → clean-up, speak, stopSpeaking
+│   │   ├── voice/recorder.ts       # 16 kHz WAV recorder for server engines
 │   │   └── agent/agentEngine.ts    # ⭐ SOS agent: languages, emergencies, blood matching
 │   ├── pages/                      # Home, Agent, Voice, Hospitals, Blood, Ambulance, Doctors, Pharmacy, Map, WhatsApp …
 │   ├── components/                 # map, voice boxes, evaluation panel, walkthrough, UI kit
-│   ├── i18n/                       # English + Hindi
-│   └── lib/                        # api, geo, images, maplibre setup
+│   └── i18n/                       # English + Hindi
 ├── design-reference/               # desktop + mobile screen designs
-├── docs/MISSION.md
-└── docker-compose.yml              # optional PostGIS
+└── docs/MISSION.md
 ```
 
 ---
@@ -268,7 +294,7 @@ wisprxscalar/
 |---|---|---|---|
 | GET | `/api/health` | — | server status |
 | GET | `/api/voice/status` | — | `{ stt: "wispr" \| "gnani" \| "browser", tts: "browser" \| "gnani", wispr, gnani }` |
-| POST | `/api/voice/stt` | JSON `{ audio: base64 WAV, lang, context?: { surface, messages, screen } }` or raw `audio/wav` with `?lang=` | `{ transcript, detectedLanguage, provider }` |
+| POST | `/api/voice/stt` | JSON `{ audio: base64 WAV, lang, context? }` or raw `audio/wav` with `?lang=` | `{ transcript, detectedLanguage, provider }` (only with a server engine configured) |
 | POST | `/api/voice/tts` | `{ text, lang }` | `audio/wav` (only when `VOICE_TTS=gnani`) |
 | GET | `/api/places` | `lat, lng, radius, type` | nearby OSM places |
 | GET | `/api/ambulances` | `lat, lng` | nearby ambulances (demo) |
@@ -280,7 +306,7 @@ wisprxscalar/
 
 ## 11. Setup and running
 
-**Requirements:** Node 20+ and npm. Docker is only needed for the optional PostGIS database.
+**Requirements:** Node 22.6+ (for `npm test`) and npm. Chrome or Edge for voice. Docker only for the optional PostGIS database.
 
 ```bash
 git clone https://github.com/provanshh/wisprxscalar.git
@@ -288,20 +314,17 @@ cd wisprxscalar
 
 npm install
 npm install --prefix server
-
-cp .env.example .env          # add WISPR_API_KEY (read by the server only)
-
-# check that your Wispr Flow key works (on Windows it makes a sample WAV for you)
-cd server && node scripts/test-wispr.mjs && cd ..
+cp .env.example .env          # no keys needed for the default voice setup
 
 # run API (http://localhost:3001) and web app (http://localhost:5173)
 npm run dev:server            # terminal 1
 npm run dev                   # terminal 2
+
+npm test                      # clean-up tests
+npm run test:server           # server tests
 ```
 
-Vite proxies `/api` → `localhost:3001`. Production build: `npm run build`. Server tests: `npm run test:server`.
-
-> No Wispr key yet? The app still works: it falls back to the browser's speech recognition (best in Chrome or Edge).
+Vite proxies `/api` → `localhost:3001`. If that port is taken, start the API on another port (`PORT=3002`) and put `API_PROXY_TARGET=http://localhost:3002` in `.env.local`.
 
 ---
 
@@ -309,8 +332,7 @@ Vite proxies `/api` → `localhost:3001`. Production build: `npm run build`. Ser
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `WISPR_API_KEY` | server | **Wispr Flow API key** (from [platform.wisprflow.ai](https://platform.wisprflow.ai)). Never prefix with `VITE_`. |
-| `WISPR_BASE_URL` | server | default `https://platform-api.wisprflow.ai/api/v1/dash` |
+| `WISPR_API_KEY` | server | optional; Wispr Flow API access is approval-only |
 | `VOICE_TTS` | server | `browser` (default) or `gnani` |
 | `GNANI_API_KEY` | server | optional fallback only |
 | `PORT` | server | default `3001` |
@@ -319,6 +341,7 @@ Vite proxies `/api` → `localhost:3001`. Production build: `npm run build`. Ser
 | `VITE_MAPBOX_TOKEN` | client | optional, for Mapbox directions |
 | `VITE_API_BASE_URL` | client | empty = use the Vite proxy |
 | `VITE_DEMO_VIDEO_URL` | client | YouTube link shown on `/evaluation` |
+| `API_PROXY_TARGET` | dev | where Vite sends `/api` (default `http://localhost:3001`) |
 
 ---
 
@@ -326,7 +349,7 @@ Vite proxies `/api` → `localhost:3001`. Production build: `npm run build`. Ser
 
 | Say this | What happens |
 |---|---|
-| "B positive blood chahiye, um, do units, Rohini mein, nahi nahi, Pitampura" | Wispr Flow drops the filler and applies the correction → blood request for **Pitampura** → blood banks → compatible donors alerted → WhatsApp alert |
+| "B positive blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital" | Clean-up drops "um" and applies the correction → B+ · 2 units · **AIIMS hospital** → blood banks → compatible donors alerted. The chat shows what was heard. |
 | "Papa ko chest pain ho raha hai" | Ambulance dispatched, **critical** banner, first aid spoken |
 | "Accident ho gaya, sir pe chot hai" | Head injury / accident flow, nearest trauma hospital |
 | "मुझे पास का अस्पताल दिखाओ" | Nearest hospital + route, Hindi reply |
@@ -339,22 +362,22 @@ Open `/whatsapp` in a second tab to watch the family and donor chats update live
 
 ## 14. Security and privacy
 
-- API keys are **server-only** and stored in `.env`, which git ignores.
-- Audio goes browser → HelpMe server → Wispr Flow and is **not stored** by HelpMe.
+- Any speech keys are **server-only** and stored in `.env`, which git ignores.
+- With the default setup, speech recognition happens in the browser; HelpMe **does not store audio**.
+- The Wispr Flow MCP is a developer tool with read-only access to the developer's own account; it is never exposed to app users.
 - The Aadhaar and selfie steps in donor registration are **samples only**; no real ID is uploaded or kept.
-- Location is used only in the browser to sort nearby places; nothing is tracked in the background.
 - First-aid content is fixed text, not generated, so it cannot be made up by a model.
 
 ---
 
 ## 15. Limitations and roadmap
 
-**Current limitations (honest):** donors, ambulances and WhatsApp are **demo simulations**; place data is densest around Rohini, Delhi (bundled snapshot); the agent is rule-based; browser voices for spoken replies vary by device.
+**Current limitations (honest):** donors, ambulances and WhatsApp are **demo simulations**; place data is densest around Rohini, Delhi; the agent is rule-based; browser speech quality depends on the browser (best in Chrome and Edge) and browser voices for replies vary by device; the agent does not yet read a locality from speech (it uses your location).
 
 **Next:**
-- ⚡ **Streaming** with the Wispr Flow WebSocket API for sub-second, partial transcripts
+- 🎙️ **Wispr Flow API** for in-app speech-to-text with conversation context, as soon as access is approved (adapter already in place)
 - 📞 **Live phone-call agent** so it works from **any phone, even a feature phone**
-- 🗣️ More Indian languages end to end: Tamil, Telugu, Bengali, Marathi, Kannada, Gujarati …
+- 📍 Read the spoken locality ("Pitampura mein") into the location slot
 - 💬 Real WhatsApp Business API alerts
 - 🏥 Live bed and blood stock from hospitals (ABDM adapter stub in `server/src/adapters/abdm.ts`)
 
@@ -364,12 +387,12 @@ Open `/whatsapp` in a second tab to watch the family and donor chats update live
 
 Compared with the earlier [HelpMe repo](https://github.com/provanshh/helpme-gnaniai-vansh):
 
-- **Wispr Flow** is the primary speech-to-text engine, with app type, Hinglish language pair, medical dictionary and conversation context (`server/src/voice/wispr.ts`)
-- **Gnani reduced to an optional fallback**; spoken replies use the browser by default
-- SOS agent and page voice boxes send **context** with each recording
-- Browser recognition no longer hangs on silence; one consistent browser voice per language
+- **Panic-proof voice input**: transcript clean-up for fillers and self-corrections, shown openly in the chat, with 20 tests
+- **Wispr Flow build workflow**: dictation setup and a project **Wispr Flow MCP** config (`.mcp.json`)
+- **Wispr Flow API adapter**, tested and ready for when access is approved
+- **Gnani reduced to an optional fallback**; speech recognition and replies use the browser by default
+- Agent fix: number words no longer leak into hospital names
 - Judges' page, home, onboarding and docs rewritten for India Runs on Voice
-- Unit tests and a key-check script for the Flow integration
 
 ---
 
@@ -379,6 +402,6 @@ Compared with the earlier [HelpMe repo](https://github.com/provanshh/helpme-gnan
 
 Made in Delhi by **Vansh Singla** · [vs.vansh19@gmail.com](mailto:vs.vansh19@gmail.com) · [github.com/provanshh](https://github.com/provanshh)
 
-Speech-to-text by **Wispr Flow** · Built for **India Runs on Voice** (Scaler × Wispr)
+Built for **India Runs on Voice** (Scaler × Wispr)
 
 </div>
