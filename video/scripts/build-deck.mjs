@@ -1,5 +1,5 @@
 // Builds the pitch deck PDF: node scripts/build-deck.mjs  (or npm run deck)
-//  1. QR codes for the demo video and GitHub        -> public/deck/qr-*.svg
+//  1. QR codes for the live app, demo video, GitHub -> public/deck/qr-*.svg
 //  2. Clean product screenshots from the demo video -> public/deck/shot-*.png
 //  3. Renders the 20 PitchDeck slides               -> out/deck/slide-NN.png
 //  4. Stitches them into a 16:9 PDF with real links -> ../docs/HelpMe-pitch-deck.pdf
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import QRCode from 'qrcode';
-import { AUTHOR, COLLEGE, GITHUB_URL, LINKS, TOTAL_SLIDES, VIDEO_URL } from '../src/deck/data.ts';
+import { AUTHOR, COLLEGE, GITHUB_URL, LINKS, LIVE_URL, TOTAL_SLIDES, VIDEO_URL } from '../src/deck/data.ts';
 import { GAP, SCENES, estimateSeconds } from '../src/script.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,6 +23,7 @@ fs.mkdirSync(path.dirname(pdfPath), { recursive: true });
 
 /* 1 · QR codes */
 for (const [name, url] of [
+  ['qr-live', LIVE_URL],
   ['qr-video', VIDEO_URL],
   ['qr-github', GITHUB_URL],
 ]) {

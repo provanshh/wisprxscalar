@@ -17,11 +17,28 @@ by **Vansh Singla**, Maharaja Agrasen Institute of Technology, Delhi
 
 | What | Link |
 |---|---|
-| 🌐 **Live demo** | _added after deploy (see [Deploy](#8-deploy-a-public-link))_ |
+| 🌐 **Live demo** | **https://helpme-wisprxscalar.onrender.com** |
 | ▶️ **Demo video** (2:44, YouTube) | https://www.youtube.com/watch?v=2SG1fdlW3Ck |
 | 📄 **Pitch deck** (PDF, 20 pages) | [Google Drive](https://drive.google.com/file/d/1ajexPxpjDzD5pIAIZ54sdxdaATLk7qqV/view?usp=sharing) · [in this repo](docs/HelpMe-pitch-deck.pdf) |
 | 💻 **Source code** | https://github.com/provanshh/wisprxscalar |
-| 🎯 **Judges' page** (inside the app) | `/evaluation` and the Wispr Flow tab `/evaluation#wispr` |
+| 🎯 **Judges' page** | https://helpme-wisprxscalar.onrender.com/evaluation · [Wispr Flow tab](https://helpme-wisprxscalar.onrender.com/evaluation#wispr) |
+
+---
+
+## For judges: a 3-minute tour of the live app
+
+Use **Chrome or Edge**. Allow the **microphone** when asked; location is optional (it falls back to Rohini, Delhi). The `?demo=1` links skip the first-visit setup. If the free server was asleep, the first load can take up to a minute.
+
+| # | Open | Do this |
+|---|---|---|
+| 1 | [**/evaluation**](https://helpme-wisprxscalar.onrender.com/evaluation) | Demo video with chapters, impact, diagrams; then the [**Wispr Flow** tab](https://helpme-wisprxscalar.onrender.com/evaluation#wispr) (time saved calculator) |
+| 2 | [**SOS agent**](https://helpme-wisprxscalar.onrender.com/agent?demo=1) | Tap the mic and say *"Papa ko chest pain ho raha hai"*, or tap a suggestion. Ambulance, critical banner and first aid happen at once. |
+| 3 | [**SOS agent**](https://helpme-wisprxscalar.onrender.com/agent?demo=1), again | Say *"B positive blood chahiye, um, do units, Saroj hospital mein, nahi nahi, AIIMS hospital"*. The chat shows **"Cleaned up · heard …"** and the hospital is AIIMS. |
+| 4 | [**Hospitals**](https://helpme-wisprxscalar.onrender.com/hospitals?demo=1) / [**Pharmacy**](https://helpme-wisprxscalar.onrender.com/pharmacy?demo=1) | Ask by voice: *"मुझे पास का अस्पताल दिखाओ"* or *"Nearest pharmacy open now"* |
+| 5 | [**Live map**](https://helpme-wisprxscalar.onrender.com/map?demo=1) | Real OpenStreetMap hospitals, pharmacies and blood banks; tap one for the route |
+| 6 | [**WhatsApp demo**](https://helpme-wisprxscalar.onrender.com/whatsapp?demo=1) | Open in a second tab while making a blood request: donor accepts, start code, live location |
+
+No mic? Type in the SOS agent chat or tap its suggestions; service pages have search and filters. No keys are set on the live server, so voice runs on the browser's own speech engine (the voice page says *"Wispr Flow API: key not set"*).
 
 ---
 
@@ -201,7 +218,7 @@ Every variable is listed with comments in [`.env.example`](.env.example). **None
 
 The same Docker image runs anywhere. It must be **HTTPS** so browsers allow the microphone; every host below gives you that.
 
-**Render (free, easiest):** this repo has a [`render.yaml`](render.yaml) blueprint.
+**Render (free, easiest):** the live demo above runs this way, from the [`render.yaml`](render.yaml) blueprint.
 1. Sign in at [render.com](https://render.com) with GitHub.
 2. **New → Blueprint** → pick `provanshh/wisprxscalar` → **Apply**. Render builds the `Dockerfile` (about 5–8 minutes).
 3. Open the `https://<name>.onrender.com` URL and check `/api/health`.

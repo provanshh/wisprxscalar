@@ -4,6 +4,7 @@ import {
   CirclePlay,
   Cloud,
   Droplet,
+  Globe,
   GraduationCap,
   HandCoins,
   Handshake,
@@ -24,7 +25,7 @@ import {
 import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, Person } from '../ui';
-import { AUTHOR, COLLEGE, EMAIL, GITHUB_URL, linksOn, VIDEO_URL } from './data';
+import { AUTHOR, COLLEGE, EMAIL, GITHUB_URL, linksOn, LIVE_URL, VIDEO_URL } from './data';
 import { Bars, Box, Bullets, GithubIcon, IconTile, LinkPill, Mark, Slide, Stat, Tag } from './kit';
 
 const short = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
@@ -413,7 +414,7 @@ export const S17: React.FC = () => (
 /* ============================================================ 18 · traction + proof */
 
 export const S18: React.FC = () => {
-  const [v, g] = linksOn(18);
+  const [l, v, g] = linksOn(18);
   return (
     <Slide n={18} eyebrow="Traction · what is built" title="Working product, built in the hackathon">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 16 }}>
@@ -455,7 +456,8 @@ export const S18: React.FC = () => {
         </div>
         <div style={{ fontSize: 22, opacity: 0.85 }}>then open /evaluation · npm test → 20 passing</div>
       </Box>
-      <LinkPill x={v.x - 90} y={v.y - 250} w={v.w} h={v.h} icon={CirclePlay} label="Watch the demo" sub={short(VIDEO_URL)} filled />
+      <LinkPill x={l.x - 90} y={l.y - 250} w={l.w} h={l.h} icon={Globe} label="Try it live" sub={short(LIVE_URL)} filled />
+      <LinkPill x={v.x - 90} y={v.y - 250} w={v.w} h={v.h} icon={CirclePlay} label="Watch the demo" sub={short(VIDEO_URL)} />
       <LinkPill x={g.x - 90} y={g.y - 250} w={g.w} h={g.h} icon={GithubIcon} label="Read the code" sub={short(GITHUB_URL)} />
     </Slide>
   );
@@ -518,7 +520,7 @@ export const S19: React.FC = () => (
 /* ============================================================ 20 · thank you */
 
 export const S20: React.FC = () => {
-  const [v, g] = linksOn(20);
+  const [l, v, g] = linksOn(20);
   const qr = (r: typeof v, file: string, t: string, s: string, Icon: React.ComponentType<{ size?: number }>) => (
     <div style={{ position: 'absolute', left: r.x - 90, top: r.y - 250, width: r.w, height: r.h, background: '#fff', borderRadius: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 24, boxSizing: 'border-box', color: C.text }}>
       <Img src={staticFile(file)} style={{ width: 290, height: 290 }} />
@@ -544,6 +546,7 @@ export const S20: React.FC = () => {
           {AUTHOR} · {COLLEGE} · {EMAIL}
         </div>
       </div>
+      {qr(l, 'deck/qr-live.svg', 'Try it live', short(LIVE_URL), Globe)}
       {qr(v, 'deck/qr-video.svg', 'Watch the demo', short(VIDEO_URL), CirclePlay)}
       {qr(g, 'deck/qr-github.svg', 'Source on GitHub', short(GITHUB_URL), GithubIcon)}
     </Slide>
