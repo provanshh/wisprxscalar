@@ -62,8 +62,18 @@ async function main() {
   app.use('/api/ambulances', ambulancesRouter);
   app.use('/api/stream', streamRouter);
 
-  app.listen(config.port, () => {
+  const server = app.listen(config.port, () => {
     console.log(`[helpme-server] http://localhost:${config.port} (store=${mode})`);
+  });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `[helpme-server] Port ${config.port} is already used by another app. ` +
+          'Set PORT=<free port> in .env (the web app proxy follows PORT automatically).',
+      );
+      process.exit(1);
+    }
+    throw err;
   });
 
   startNightlyScheduler();

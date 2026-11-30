@@ -6,6 +6,12 @@ import { defineConfig, loadEnv } from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+/** Where /api goes in dev: the API server's PORT from .env (same value the server reads), or API_PROXY_TARGET. */
+function apiTarget(mode: string): string {
+  const env = loadEnv(mode, rootDir, '');
+  return env.API_PROXY_TARGET || `http://localhost:${env.PORT || 4001}`;
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -16,8 +22,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     proxy: {
       '/api': {
-        // Override with API_PROXY_TARGET in .env.local if port 3001 is taken on your machine.
-        target: loadEnv(mode, rootDir, '').API_PROXY_TARGET || 'http://localhost:3001',
+        target: apiTarget(mode),
         changeOrigin: true,
       },
     },

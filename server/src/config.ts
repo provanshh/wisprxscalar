@@ -12,7 +12,7 @@ function bool(v: string | undefined, fallback = false): boolean {
 }
 
 export const config = {
-  port: Number(process.env.PORT ?? 3001),
+  port: Number(process.env.PORT ?? 4001),
   databaseUrl: process.env.DATABASE_URL?.trim() || '',
   overpassEndpoints: (process.env.OVERPASS_ENDPOINTS ??
     'https://overpass-api.de/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.private.coffee/api/interpreter')

@@ -316,15 +316,15 @@ npm install
 npm install --prefix server
 cp .env.example .env          # no keys needed for the default voice setup
 
-# run API (http://localhost:3001) and web app (http://localhost:5173)
-npm run dev:server            # terminal 1
-npm run dev                   # terminal 2
+# one command: starts the API (http://localhost:4001), waits for it, then the web app (http://localhost:5173)
+npm run dev
 
 npm test                      # clean-up tests
 npm run test:server           # server tests
 ```
 
-Vite proxies `/api` → `localhost:3001`. If that port is taken, start the API on another port (`PORT=3002`) and put `API_PROXY_TARGET=http://localhost:3002` in `.env.local`.
+- `npm run dev` shows both logs in one terminal (`[api]` / `[web]`); Ctrl+C stops both. To run them separately: `npm run dev:server` and `npm run dev:web`.
+- The web app sends `/api` to the API's `PORT` (default **4001**, away from the 3000/3001 that Next.js apps use). If another app already holds that port, `npm run dev` says so and stops; set `PORT=4002` (any free port) in `.env` and run it again.
 
 ---
 
@@ -335,13 +335,13 @@ Vite proxies `/api` → `localhost:3001`. If that port is taken, start the API o
 | `WISPR_API_KEY` | server | optional; Wispr Flow API access is approval-only |
 | `VOICE_TTS` | server | `browser` (default) or `gnani` |
 | `GNANI_API_KEY` | server | optional fallback only |
-| `PORT` | server | default `3001` |
+| `PORT` | server + dev proxy | default `4001`; the web app's `/api` proxy follows it |
 | `DATABASE_URL` | server | optional Postgres/PostGIS; empty = in-memory store |
 | `OVERPASS_ENDPOINTS` | server | comma-separated Overpass mirrors |
 | `VITE_MAPBOX_TOKEN` | client | optional, for Mapbox directions |
 | `VITE_API_BASE_URL` | client | empty = use the Vite proxy |
 | `VITE_DEMO_VIDEO_URL` | client | YouTube link shown on `/evaluation` |
-| `API_PROXY_TARGET` | dev | where Vite sends `/api` (default `http://localhost:3001`) |
+| `API_PROXY_TARGET` | dev | optional override for where Vite sends `/api` (default `http://localhost:$PORT`) |
 
 ---
 
