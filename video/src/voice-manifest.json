@@ -1,1 +1,97 @@
-{}
+{
+  "01-narrator": {
+    "file": "voice/01-narrator.mp3",
+    "sec": 5.41,
+    "gain": 0.78
+  },
+  "02-narrator": {
+    "file": "voice/02-narrator.mp3",
+    "sec": 10.76,
+    "gain": 0.73
+  },
+  "03-narrator": {
+    "file": "voice/03-narrator.mp3",
+    "sec": 7.71,
+    "gain": 0.74
+  },
+  "04a-user": {
+    "file": "voice/04a-user.mp3",
+    "sec": 6.69,
+    "gain": 1.21
+  },
+  "04b-narrator": {
+    "file": "voice/04b-narrator.mp3",
+    "sec": 12.75,
+    "gain": 0.76
+  },
+  "05a-user": {
+    "file": "voice/05a-user.mp3",
+    "sec": 3.63,
+    "gain": 1.21
+  },
+  "05b-agent": {
+    "file": "voice/05b-agent.mp3",
+    "sec": 7.63,
+    "gain": 0.56
+  },
+  "05c-narrator": {
+    "file": "voice/05c-narrator.mp3",
+    "sec": 10.19,
+    "gain": 0.75
+  },
+  "06a-narrator": {
+    "file": "voice/06a-narrator.mp3",
+    "sec": 8.12,
+    "gain": 0.75
+  },
+  "06b-agent": {
+    "file": "voice/06b-agent.mp3",
+    "sec": 5.56,
+    "gain": 0.54
+  },
+  "07-narrator": {
+    "file": "voice/07-narrator.mp3",
+    "sec": 7.08,
+    "gain": 0.74
+  },
+  "08a-user": {
+    "file": "voice/08a-user.mp3",
+    "sec": 2.19,
+    "gain": 1.04
+  },
+  "08b-user": {
+    "file": "voice/08b-user.mp3",
+    "sec": 2.43,
+    "gain": 1.19
+  },
+  "08c-narrator": {
+    "file": "voice/08c-narrator.mp3",
+    "sec": 11.08,
+    "gain": 0.72
+  },
+  "09-narrator": {
+    "file": "voice/09-narrator.mp3",
+    "sec": 6.35,
+    "gain": 0.74
+  },
+  "10-narrator": {
+    "file": "voice/10-narrator.mp3",
+    "sec": 7.55,
+    "gain": 0.75
+  },
+  "11-narrator": {
+    "file": "voice/11-narrator.mp3",
+    "sec": 13.79,
+    "gain": 0.76
+  },
+  "12-narrator": {
+    "file": "voice/12-narrator.mp3",
+    "sec": 8.67,
+    "gain": 0.69
+  },
+  "13-narrator": {
+    "file": "voice/13-narrator.mp3",
+    "sec": 3.4,
+    "gain": 0.74
+  }
+}
