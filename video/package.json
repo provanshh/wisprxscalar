@@ -13,13 +13,16 @@
     "render": "remotion render src/index.ts HelpMeDemo out/helpme-demo.mp4 --concurrency=2 --crf=20",
     "postrender": "remotion ffmpeg -hide_banner -v error -y -i out/helpme-demo.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out/helpme-demo-final.mp4",
     "stills": "node scripts/stills.mjs",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "deck": "node scripts/build-deck.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.547",
     "@remotion/google-fonts": "4.0.547",
     "@remotion/media-utils": "4.0.547",
     "lucide-react": "^1.73.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "4.0.547"
