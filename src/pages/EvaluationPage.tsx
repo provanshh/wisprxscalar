@@ -24,6 +24,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import { DEMO_VIDEO_URL, loadMermaid } from '@/components/evaluation/EvaluationModal';
+import { WisprFlowPanel } from '@/components/evaluation/WisprFlowPanel';
 
 export const GITHUB_URL = 'https://github.com/provanshh/wisprxscalar';
 
@@ -190,7 +191,13 @@ const DIAGRAMS: { id: string; title: string; sub: string; icon: LucideIcon; src:
   },
 ];
 
-function DiagramModal({ d, onClose }: { d: (typeof DIAGRAMS)[number] | null; onClose: () => void }) {
+function DiagramModal({
+  d,
+  onClose,
+}: {
+  d: (typeof DIAGRAMS)[number] | null;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'err'>('loading');
 
@@ -243,7 +250,9 @@ function DiagramModal({ d, onClose }: { d: (typeof DIAGRAMS)[number] | null; onC
             <div className="flex items-center gap-3 border-b border-border bg-primary px-6 py-4 text-white">
               <d.icon className="size-6 text-accent" />
               <div className="min-w-0 flex-1">
-                <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">{d.title}</h3>
+                <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">
+                  {d.title}
+                </h3>
                 <p className="text-[13px] text-white/70">{d.sub}</p>
               </div>
               <button
@@ -256,7 +265,9 @@ function DiagramModal({ d, onClose }: { d: (typeof DIAGRAMS)[number] | null; onC
             </div>
             <div className="relative min-h-0 flex-1 bg-[radial-gradient(#dde5d8_1px,transparent_1px)] bg-[length:18px_18px] p-6">
               {state === 'loading' && (
-                <p className="absolute inset-0 grid place-items-center text-sm text-text-secondary">Drawing diagram…</p>
+                <p className="absolute inset-0 grid place-items-center text-sm text-text-secondary">
+                  Drawing diagram…
+                </p>
               )}
               {state === 'err' && (
                 <p className="absolute inset-0 grid place-items-center text-sm text-text-secondary">
@@ -308,10 +319,28 @@ const WISPR_USES = [
   'Ready: Flow API adapter + tests, switched on once access is approved',
 ];
 
-const STACK = ['React 19', 'TypeScript', 'Vite 8', 'Tailwind v4', 'Zustand', 'Framer Motion', 'MapLibre', 'Express', 'OpenStreetMap', 'Web Speech', 'Mermaid'];
+const STACK = [
+  'React 19',
+  'TypeScript',
+  'Vite 8',
+  'Tailwind v4',
+  'Zustand',
+  'Framer Motion',
+  'MapLibre',
+  'Express',
+  'OpenStreetMap',
+  'Web Speech',
+  'Mermaid',
+];
 
 function Card({ className = '', children }: { className?: string; children: React.ReactNode }) {
-  return <div className={`min-h-0 rounded-3xl border border-border bg-surface p-4 shadow-sm xl:p-5 ${className}`}>{children}</div>;
+  return (
+    <div
+      className={`min-h-0 rounded-3xl border border-border bg-surface p-4 shadow-sm xl:p-5 ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
@@ -328,10 +357,23 @@ function GithubMark() {
 
 /* ------------------------------------------------------------ page */
 
+type View = 'overview' | 'wispr';
+const VIEWS: { id: View; label: string; icon: LucideIcon }[] = [
+  { id: 'overview', label: 'Overview', icon: Workflow },
+  { id: 'wispr', label: 'Wispr Flow', icon: Mic },
+];
+
 export function EvaluationPage() {
   const { t } = useTranslation();
   const [open, setOpen] = useState<(typeof DIAGRAMS)[number] | null>(null);
   const embed = DEMO_VIDEO_URL ? toEmbed(DEMO_VIDEO_URL) : null;
+  const [view, setView] = useState<View>(() =>
+    window.location.hash === '#wispr' ? 'wispr' : 'overview',
+  );
+  const showView = (v: View) => {
+    setView(v);
+    window.history.replaceState(null, '', v === 'wispr' ? '#wispr' : window.location.pathname);
+  };
 
   useEffect(() => {
     document.title = 'HelpMe · Evaluation';
@@ -365,7 +407,9 @@ export function EvaluationPage() {
               {({ isActive }) => (
                 <>
                   {t(item.labelKey, item.fallback)}
-                  {isActive && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent" />}
+                  {isActive && (
+                    <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent" />
+                  )}
                 </>
               )}
             </NavLink>
@@ -390,170 +434,234 @@ export function EvaluationPage() {
         </div>
       </header>
 
-      {/* ── body grid */}
-      <main className="grid flex-1 shrink-0 gap-3 lg:min-h-[820px] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_auto] xl:gap-4">
-        {/* video + impact */}
-        <div className="flex min-h-0 flex-col gap-3 lg:col-span-5 xl:gap-4">
-          <Card className="shrink-0">
-            <div className="mb-2 flex items-center justify-between">
-              <Eyebrow>Demo video · 3 min</Eyebrow>
-              {DEMO_VIDEO_URL && (
-                <a
-                  href={DEMO_VIDEO_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mb-2 flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
-                >
-                  Watch on YouTube <ExternalLink className="size-3" />
-                </a>
-              )}
-            </div>
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-primary-dark">
-              {embed ? (
-                <iframe
-                  className="absolute inset-0 size-full"
-                  src={embed}
-                  title="HelpMe demo video"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_30%_20%,#3b5e45,#1f3626)] text-center text-white">
-                  <div>
-                    <CirclePlay className="mx-auto size-14 text-accent" />
-                    <p className="mt-2 font-[family-name:var(--font-display)] text-lg font-semibold">3-minute explainer</p>
-                    <p className="text-[13px] text-white/70">Video link coming soon</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </Card>
-          <Card className="flex flex-1 flex-col !bg-primary-dark text-white">
-            <Eyebrow light>Impact</Eyebrow>
-            <div className="grid min-h-0 flex-1 grid-cols-2 gap-2">
-              {IMPACT.map((s) => (
-                <div key={s.n} className="flex min-w-0 flex-col justify-center rounded-2xl bg-white/8 px-3 py-2">
-                  <p className="font-[family-name:var(--font-display)] text-xl leading-none font-semibold text-accent xl:text-2xl">{s.n}</p>
-                  <p className="mt-1 text-[11.5px] leading-snug text-white/85">{s.l}</p>
-                  <p className="mt-0.5 text-[10px] text-white/50">{s.s}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
+      {/* ── tabs: Overview | Wispr Flow (also reachable as /evaluation#wispr) */}
+      <div role="tablist" aria-label="Evaluation sections" className="flex shrink-0 justify-center">
+        <div className="inline-flex gap-1 rounded-full border border-border bg-surface p-1 shadow-sm">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={view === v.id}
+              onClick={() => showView(v.id)}
+              className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-colors ${
+                view === v.id ? 'bg-primary text-white' : 'text-text-secondary hover:text-text'
+              }`}
+            >
+              <v.icon className={`size-4 ${view === v.id ? 'text-accent' : ''}`} /> {v.label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* about */}
-        <Card className="flex flex-col overflow-hidden lg:col-span-3">
-          <Eyebrow>What is HelpMe</Eyebrow>
-          <p className="text-[14px] leading-relaxed text-text-muted xl:text-[15px]">
-            A <b className="text-text">voice-first emergency agent</b> for India. Say one sentence in{' '}
-            <b className="text-text">Hindi, English or Hinglish</b>: it finds care, dispatches help and talks back.
-          </p>
-          <p className="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-[12.5px] font-semibold text-text">
-            No typing · no reading · no confirmation loops
-          </p>
-          <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2">
-            {ABOUT.map((a) => (
-              <li key={a.t} className="flex min-h-0 flex-1 items-center gap-3 rounded-2xl border border-border bg-surface-low px-3 py-2">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                  <a.icon className="size-[18px]" />
-                </span>
-                <span className="leading-snug">
-                  <b className="block text-[14px] text-text">{a.t}</b>
-                  <span className="block text-[12.5px] text-text-secondary">{a.d}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+      {view === 'wispr' && (
+        <main className="mx-auto w-full max-w-6xl shrink-0 pb-4">
+          <WisprFlowPanel />
+        </main>
+      )}
 
-        {/* wispr + workflows */}
-        <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 xl:gap-4">
-          <Card className="shrink-0 border-2 !border-accent">
-            <Eyebrow>How voice works · where Wispr fits</Eyebrow>
-            <div className="flex items-stretch gap-1.5">
-              {[
-                { icon: Mic, t: 'Speech-to-text', d: 'Browser Web Speech · Hindi, English, Hinglish', g: false },
-                { icon: AudioLines, t: 'Clean-up', d: 'Ums dropped · “nahi nahi, X” → X', g: true },
-                { icon: Brain, t: 'HelpMe agent', d: 'Acts at once, replies aloud', g: false },
-              ].map((s, i) => (
-                <div key={s.t} className="flex flex-1 items-center gap-1.5">
-                  <div
-                    className={`flex h-full flex-1 flex-col rounded-2xl p-2.5 ${s.g ? 'bg-primary text-white ring-2 ring-accent' : 'bg-accent-soft text-text'}`}
+      {/* ── body grid */}
+      {view === 'overview' && (
+        <main className="grid flex-1 shrink-0 gap-3 lg:min-h-[820px] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_auto] xl:gap-4">
+          {/* video + impact */}
+          <div className="flex min-h-0 flex-col gap-3 lg:col-span-5 xl:gap-4">
+            <Card className="shrink-0">
+              <div className="mb-2 flex items-center justify-between">
+                <Eyebrow>Demo video · 3 min</Eyebrow>
+                {DEMO_VIDEO_URL && (
+                  <a
+                    href={DEMO_VIDEO_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mb-2 flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
                   >
-                    <s.icon className={`size-5 ${s.g ? 'text-accent' : 'text-accent-dark'}`} />
-                    <p className="mt-1 font-[family-name:var(--font-display)] text-[14px] leading-tight font-semibold">{s.t}</p>
-                    <p className={`mt-0.5 text-[11.5px] leading-snug ${s.g ? 'text-white/75' : 'text-text-secondary'}`}>{s.d}</p>
+                    Watch on YouTube <ExternalLink className="size-3" />
+                  </a>
+                )}
+              </div>
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-primary-dark">
+                {embed ? (
+                  <iframe
+                    className="absolute inset-0 size-full"
+                    src={embed}
+                    title="HelpMe demo video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_30%_20%,#3b5e45,#1f3626)] text-center text-white">
+                    <div>
+                      <CirclePlay className="mx-auto size-14 text-accent" />
+                      <p className="mt-2 font-[family-name:var(--font-display)] text-lg font-semibold">
+                        3-minute explainer
+                      </p>
+                      <p className="text-[13px] text-white/70">Video link coming soon</p>
+                    </div>
                   </div>
-                  {i < 2 && <ArrowRight className="size-4 shrink-0 text-outline" />}
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 rounded-xl bg-primary-dark px-3 py-2 text-center text-[13.5px] font-bold text-accent">
-              “Saroj hospital, nahi nahi, AIIMS” → AIIMS hospital
+                )}
+              </div>
+            </Card>
+            <Card className="flex flex-1 flex-col !bg-primary-dark text-white">
+              <Eyebrow light>Impact</Eyebrow>
+              <div className="grid min-h-0 flex-1 grid-cols-2 gap-2">
+                {IMPACT.map((s) => (
+                  <div
+                    key={s.n}
+                    className="flex min-w-0 flex-col justify-center rounded-2xl bg-white/8 px-3 py-2"
+                  >
+                    <p className="font-[family-name:var(--font-display)] text-xl leading-none font-semibold text-accent xl:text-2xl">
+                      {s.n}
+                    </p>
+                    <p className="mt-1 text-[11.5px] leading-snug text-white/85">{s.l}</p>
+                    <p className="mt-0.5 text-[10px] text-white/50">{s.s}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          {/* about */}
+          <Card className="flex flex-col overflow-hidden lg:col-span-3">
+            <Eyebrow>What is HelpMe</Eyebrow>
+            <p className="text-[14px] leading-relaxed text-text-muted xl:text-[15px]">
+              A <b className="text-text">voice-first emergency agent</b> for India. Say one sentence
+              in <b className="text-text">Hindi, English or Hinglish</b>: it finds care, dispatches
+              help and talks back.
             </p>
-            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
-              {WISPR_USES.map((u) => (
-                <li key={u} className="flex gap-1.5 text-[12.5px] leading-snug text-text-muted">
-                  <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" /> {u}
+            <p className="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-[12.5px] font-semibold text-text">
+              No typing · no reading · no confirmation loops
+            </p>
+            <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2">
+              {ABOUT.map((a) => (
+                <li
+                  key={a.t}
+                  className="flex min-h-0 flex-1 items-center gap-3 rounded-2xl border border-border bg-surface-low px-3 py-2"
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                    <a.icon className="size-[18px]" />
+                  </span>
+                  <span className="leading-snug">
+                    <b className="block text-[14px] text-text">{a.t}</b>
+                    <span className="block text-[12.5px] text-text-secondary">{a.d}</span>
+                  </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-semibold">
-              <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
-                <Languages className="size-3" /> Hindi · English · Hinglish
-              </span>
-              <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
-                <ShieldCheck className="size-3" /> 20 clean-up tests · no audio stored
-              </span>
-            </div>
           </Card>
 
-          <Card className="flex flex-1 flex-col">
-            <Eyebrow>Workflows · tap to open</Eyebrow>
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
-              {DIAGRAMS.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => setOpen(d)}
-                  className="group flex h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl border border-border bg-surface-low pr-2.5 pl-1.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft"
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-accent">
-                    <d.icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[13px] leading-tight font-semibold text-text">{d.title}</b>
-                    <span className="block truncate text-[11px] leading-tight text-text-secondary">{d.sub}</span>
-                  </span>
-                  <ArrowRight className="size-4 shrink-0 text-outline transition group-hover:translate-x-0.5 group-hover:text-accent-dark" />
-                </button>
-              ))}
-            </div>
-          </Card>
-        </div>
+          {/* wispr + workflows */}
+          <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 xl:gap-4">
+            <Card className="shrink-0 border-2 !border-accent">
+              <Eyebrow>How voice works · where Wispr fits</Eyebrow>
+              <div className="flex items-stretch gap-1.5">
+                {[
+                  {
+                    icon: Mic,
+                    t: 'Speech-to-text',
+                    d: 'Browser Web Speech · Hindi, English, Hinglish',
+                    g: false,
+                  },
+                  {
+                    icon: AudioLines,
+                    t: 'Clean-up',
+                    d: 'Ums dropped · “nahi nahi, X” → X',
+                    g: true,
+                  },
+                  { icon: Brain, t: 'HelpMe agent', d: 'Acts at once, replies aloud', g: false },
+                ].map((s, i) => (
+                  <div key={s.t} className="flex flex-1 items-center gap-1.5">
+                    <div
+                      className={`flex h-full flex-1 flex-col rounded-2xl p-2.5 ${s.g ? 'bg-primary text-white ring-2 ring-accent' : 'bg-accent-soft text-text'}`}
+                    >
+                      <s.icon className={`size-5 ${s.g ? 'text-accent' : 'text-accent-dark'}`} />
+                      <p className="mt-1 font-[family-name:var(--font-display)] text-[14px] leading-tight font-semibold">
+                        {s.t}
+                      </p>
+                      <p
+                        className={`mt-0.5 text-[11.5px] leading-snug ${s.g ? 'text-white/75' : 'text-text-secondary'}`}
+                      >
+                        {s.d}
+                      </p>
+                    </div>
+                    {i < 2 && <ArrowRight className="size-4 shrink-0 text-outline" />}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 rounded-xl bg-primary-dark px-3 py-2 text-center text-[13.5px] font-bold text-accent">
+                “Saroj hospital, nahi nahi, AIIMS” → AIIMS hospital
+              </p>
+              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
+                {WISPR_USES.map((u) => (
+                  <li key={u} className="flex gap-1.5 text-[12.5px] leading-snug text-text-muted">
+                    <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" /> {u}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-semibold">
+                <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
+                  <Languages className="size-3" /> Hindi · English · Hinglish
+                </span>
+                <span className="flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-primary">
+                  <ShieldCheck className="size-3" /> 20 clean-up tests · no audio stored
+                </span>
+              </div>
+            </Card>
 
-        {/* bottom strip */}
-        <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-surface px-4 py-2.5 lg:col-span-12">
-          <span className="eyebrow">Tech stack</span>
-          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">Built with Wispr Flow + MCP</span>
-          {STACK.map((s) => (
-            <span key={s} className="rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-text-muted">
-              {s}
+            <Card className="flex flex-1 flex-col">
+              <Eyebrow>Workflows · tap to open</Eyebrow>
+              <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
+                {DIAGRAMS.map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => setOpen(d)}
+                    className="group flex h-11 min-w-0 shrink-0 items-center gap-2.5 rounded-xl border border-border bg-surface-low pr-2.5 pl-1.5 text-left transition hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft"
+                  >
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-accent">
+                      <d.icon className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate text-[13px] leading-tight font-semibold text-text">
+                        {d.title}
+                      </b>
+                      <span className="block truncate text-[11px] leading-tight text-text-secondary">
+                        {d.sub}
+                      </span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-outline transition group-hover:translate-x-0.5 group-hover:text-accent-dark" />
+                  </button>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          {/* bottom strip */}
+          <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-surface px-4 py-2.5 lg:col-span-12">
+            <span className="eyebrow">Tech stack</span>
+            <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-accent">
+              Built with Wispr Flow + MCP
             </span>
-          ))}
-          <span className="ml-auto text-[12px] text-text-secondary">
-            Built by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
-          </span>
-          <span className="flex items-center gap-3 text-[11px] text-text-secondary">
-            <span className="flex items-center gap-1">
-              <Users className="size-3.5" /> Donors, ambulances & WhatsApp are demo simulations
+            {STACK.map((s) => (
+              <span
+                key={s}
+                className="rounded-full bg-surface-low px-2.5 py-1 text-[11px] font-semibold text-text-muted"
+              >
+                {s}
+              </span>
+            ))}
+            <span className="ml-auto text-[12px] text-text-secondary">
+              Built by <b className="text-text">Vansh Singla</b> · vs.vansh19@gmail.com
             </span>
-            <span className="hidden items-center gap-1 xl:flex">
-              <GitBranch className="size-3.5" /> Next: Bolna.ai live phone calls
+            <span className="flex items-center gap-3 text-[11px] text-text-secondary">
+              <span className="flex items-center gap-1">
+                <Users className="size-3.5" /> Donors, ambulances & WhatsApp are demo simulations
+              </span>
+              <span className="hidden items-center gap-1 xl:flex">
+                <GitBranch className="size-3.5" /> Next: Bolna.ai live phone calls
+              </span>
             </span>
-          </span>
-        </div>
-      </main>
+          </div>
+        </main>
+      )}
 
       <DiagramModal d={open} onClose={() => setOpen(null)} />
     </div>

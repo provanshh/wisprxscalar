@@ -4,11 +4,12 @@ import { createPortal } from 'react-dom';
 import { Icon, SmartImage, type IconName } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { IMAGES } from '@/lib/images';
+import { WisprFlowPanel } from './WisprFlowPanel';
 
 /** ▶ Demo video link: set VITE_DEMO_VIDEO_URL in .env (e.g. 'https://youtu.be/XXXXXXXXXXX'). Empty shows a placeholder. */
 export const DEMO_VIDEO_URL: string = import.meta.env.VITE_DEMO_VIDEO_URL ?? '';
 
-type Tab = 'video' | 'workflow' | 'details';
+type Tab = 'video' | 'wispr' | 'workflow' | 'details';
 
 function toEmbed(url: string): string | null {
   const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
@@ -485,6 +486,7 @@ function DetailsTab() {
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'video', label: 'Video', icon: 'activity' },
+  { id: 'wispr', label: 'Wispr Flow', icon: 'mic' },
   { id: 'workflow', label: 'Workflow & ideation', icon: 'layers3' },
   { id: 'details', label: 'Full details', icon: 'listChecks' },
 ];
@@ -520,7 +522,7 @@ export function EvaluationModal({ open, onClose }: { open: boolean; onClose: () 
             className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-[32px] border-2 border-primary bg-bg shadow-[var(--shadow-float)]"
           >
             <div className="flex items-center gap-3 border-b border-border bg-surface p-3 sm:p-4">
-              <div className="grid flex-1 grid-cols-3 gap-2 sm:gap-3">
+              <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
                 {TABS.map((t) => (
                   <button
                     key={t.id}
@@ -542,6 +544,7 @@ export function EvaluationModal({ open, onClose }: { open: boolean; onClose: () 
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7">
               {tab === 'video' && <VideoTab />}
+              {tab === 'wispr' && <WisprFlowPanel />}
               {tab === 'workflow' && <WorkflowTab />}
               {tab === 'details' && <DetailsTab />}
             </div>
