@@ -38,14 +38,37 @@ if (unnamed.length) {
   });
 }
 
+/** Loudness of a clip (decoded to 8 kHz mono) → a gain that brings every voice to a similar level. */
+const TARGET_RMS = 0.075;
+function gainFor(file) {
+  const tmp = path.join(root, 'out', '.voice-level.wav');
+  fs.mkdirSync(path.dirname(tmp), { recursive: true });
+  execSync(`npx remotion ffmpeg -hide_banner -v error -y -i "${file}" -ac 1 -ar 8000 -c:a pcm_s16le "${tmp}"`, { cwd: root });
+  const pcm = fs.readFileSync(tmp).subarray(44);
+  fs.rmSync(tmp);
+  let peak = 0;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i + 1 < pcm.length; i += 2) {
+    const v = Math.abs(pcm.readInt16LE(i)) / 32768;
+    peak = Math.max(peak, v);
+    if (v > 0.01) {
+      sum += v * v; // ignore silence so pauses don't skew the level
+      n++;
+    }
+  }
+  const rms = n ? Math.sqrt(sum / n) : TARGET_RMS;
+  const gain = Math.min(TARGET_RMS / rms, 0.97 / Math.max(peak, 0.01), 2);
+  return Math.round(Math.max(0.4, gain) * 100) / 100;
+}
+
 const manifest = {};
 for (const f of fs.readdirSync(dir).sort()) {
   const id = f.replace(AUDIO, '');
   if (!AUDIO.test(f) || !ids.has(id)) continue;
-  const sec = Number(
-    execSync(`npx remotion ffprobe -v error -show_entries format=duration -of csv=p=0 "${path.join(dir, f)}"`, { cwd: root, encoding: 'utf8' }).trim(),
-  );
-  if (Number.isFinite(sec) && sec > 0) manifest[id] = { file: `voice/${f}`, sec: Math.round(sec * 100) / 100 };
+  const file = path.join(dir, f);
+  const sec = Number(execSync(`npx remotion ffprobe -v error -show_entries format=duration -of csv=p=0 "${file}"`, { cwd: root, encoding: 'utf8' }).trim());
+  if (Number.isFinite(sec) && sec > 0) manifest[id] = { file: `voice/${f}`, sec: Math.round(sec * 100) / 100, gain: gainFor(file) };
 }
 
 fs.writeFileSync(out, JSON.stringify(manifest, null, 2) + '\n');

@@ -38,7 +38,7 @@ export const HelpMeDemo: React.FC = () => {
         .filter((l) => l.audio)
         .map((l) => (
           <Sequence key={l.id} from={Math.round(l.abs * FPS)} layout="none" name={`voice:${l.id}`}>
-            <Audio src={staticFile(l.audio as string)} volume={1} />
+            <Audio src={staticFile(l.audio as string)} volume={l.gain} />
           </Sequence>
         ))}
 

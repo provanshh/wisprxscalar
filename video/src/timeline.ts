@@ -23,7 +23,7 @@ const MIN_SEC: Record<string, number> = {
   s13: 6,
 };
 
-type Manifest = Record<string, { file: string; sec: number }>;
+type Manifest = Record<string, { file: string; sec: number; gain?: number }>;
 const voice = manifest as Manifest;
 
 export interface TimedLine extends Line {
@@ -31,6 +31,8 @@ export interface TimedLine extends Line {
   start: number;
   dur: number;
   audio: string | null;
+  /** volume that levels this clip against the other voices */
+  gain: number;
 }
 
 export interface TimedScene {
@@ -49,7 +51,7 @@ export function buildTimeline(): { scenes: TimedScene[]; total: number; hasVoice
       const v = voice[l.id];
       const dur = v ? v.sec : estimateSeconds(l);
       if (i > 0) t += GAP;
-      const tl: TimedLine = { ...l, start: t, dur, audio: v ? v.file : null };
+      const tl: TimedLine = { ...l, start: t, dur, audio: v ? v.file : null, gain: v?.gain ?? 1 };
       t += dur;
       return tl;
     });
